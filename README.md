@@ -1,56 +1,33 @@
-# Welcome to your Expo app 👋
+# Four Ever
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+## Project description
 
-## Get started
+<!-- Student: Describe what Four Ever does, who it is for, and what inspired you. -->
 
-1. Install dependencies
+## Features
 
-   ```bash
-   npm install
-   ```
+<!-- Student: List the features you shipped and explain which you are proudest of and why. -->
 
-2. Start the app
+## Installation
 
-   ```bash
-   npx expo start
-   ```
+<!-- Student: Record the tested Node and Expo Go requirements, dependency installation and start commands, and how to open the app on a physical iPhone. -->
 
-In the output, you'll find options to open the app in a
+## Usage
 
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
+<!-- Student: Explain how to take four photos, customize and save a strip, find it in Memories, and export or share it. Match the final app. -->
 
-You can start developing by editing the files inside the **src/app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
+## Architecture and secrets
 
-## Get a fresh project
+<!-- Student: Explain how capture, composition, SQLite, and file storage fit together. State how any secrets are handled, or confirm the project does not require them. -->
 
-When you're ready, run:
+## Testing
 
-```bash
-npm run reset-project
-```
+<!-- Student: Give the commands and describe what the tests and Actions workflow cover. Include your physical-phone verification. -->
 
-This command will move the starter code to the **example** directory and create a blank **src/app** directory where you can start developing.
+## Limitations
 
-### Other setup steps
+<!-- Student: Describe verified limitations and which platforms you tested. -->
 
-- To set up ESLint for linting, run `npx expo lint`, or follow our guide on ["Using ESLint and Prettier"](https://docs.expo.dev/guides/using-eslint/)
-- If you'd like to set up unit testing, follow our guide on ["Unit Testing with Jest"](https://docs.expo.dev/develop/unit-testing/)
-- Learn more about the TypeScript setup in this template in our guide on ["Using TypeScript"](https://docs.expo.dev/guides/typescript/)
+## AI usage
 
-## Learn more
-
-To learn more about developing your project with Expo, look at the following resources:
-
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
-
-## Join the community
-
-Join our community of developers creating universal apps.
-
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+<!-- Student: Summarize your AI use in your own words and cite tools that generated substantial portions of code. Link to prompt_log.md. Place any AI-generated documentation below this section under an explicit heading. -->

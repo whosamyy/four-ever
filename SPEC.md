@@ -1,0 +1,58 @@
+# Four Ever specification
+
+## Goal and course constraints
+
+Build an offline pocket photo booth that friends can use to capture four moments, personalize a strip, and keep or share it. The primary demo is a physical iPhone running Expo Go. Expo/React Native and SQLite fulfill two of the [Project 3 technical criteria](https://www.cs.cmu.edu/~113/project3.html).
+
+Plan around the course's approximately eight hours of new student work. Preserve evidence of student-authored code, decisions, and iteration in the prompt log and across several commits. For submission, prepare the public GitHub repository with a student-written README and reflection, tests and a passing Actions run on the final commit, a working phone demo, a deployed portfolio link, and a short phone demo video with a link verified in an incognito window. Submit the repository and video links by Wednesday, December 2 at 11:59 p.m. and prepare for the in-person oral exam.
+
+## Proposed scope and design
+
+- Booth: four consecutive timed shots, front and rear cameras, a randomized pose prompt per shot, and a preview with a full-session retake.
+- Editor: start with a vertical four-cut strip, a small frame palette, a caption, and a preset sticker. Consider a 2×2 layout, individual-shot retakes, and photo filters once the core loop passes on device.
+- Memories: display local finished strips newest first and reopen them after a restart.
+- Export: save the composed strip to Photos or open the native share sheet. Permission denial should leave the strip available in Memories.
+- Visual direction: cream paper, pastel pink accents, cherry-red actions, vintage display typography with legible controls, perforation or date-stamp details, and a brief shutter animation. Review early sketches and caption legibility on the phone.
+
+## Proposed architecture
+
+- Expo Router screens in `src/app/`: Booth, checkout preview/editor, and Memories. Use a stack for the capture/edit flow and keep a single active camera screen.
+- A small React session provider holds the four temporary image URIs, capture state, and editor choices across routes. Keep camera scheduling and cancellation in a booth hook. Keep pose selection, slot replacement if added, and strip layout calculations in plain TypeScript.
+- A reusable strip component renders the ordered photos, frame, optional sticker, and caption. Prototype `captureRef` from `react-native-view-shot` on a mounted, fully loaded strip. Confirm image dimensions and appearance before building the whole editor around it.
+- A storage module saves composed files under the app's documents directory. SQLite stores one row per finished strip with ID, creation time, and relative image path. Use parameterized queries and a versioned schema. Write the image first and remove it if inserting the row fails. Guard duplicate saves and handle missing image files in Memories. Preserve originals only if later requirements include re-editing.
+- Photos export and sharing consume the same saved local image. Request the least Photos access supported by the chosen SDK API and Expo Go configuration. App-private storage does not require Photos access.
+
+## Milestones and acceptance checks
+
+| Milestone | Check before moving on |
+| --- | --- |
+| 0. Audit and plan | Review scope, student ownership, baseline errors, and the phone test checklist. |
+| 1. iPhone feasibility | Capture once with each lens, compose four sample images into one strip, inspect its pixel dimensions and orientation, save to Photos, and reopen the share sheet. Confirm SDK match on the actual phone. |
+| 2. Booth and preview | Capture four ordered shots with one Start tap. Cancel mid-countdown or background the app, then return and verify there are no phantom captures. Deny camera access and verify recovery. Retake and confirm the preview uses the new session. |
+| 3. Student-built editor | Change a frame, add a sticker and caption, and export. Confirm every visible customization appears in the flattened result without clipping or blank cells. |
+| 4. Memories and delivery | Save twice, force quit, reopen offline, and verify both strips appear newest first. Deny Photos permission, verify that Memories remains usable, and cancel then reopen the share sheet. |
+| 5. Finish and submit | Run lint, typecheck, and tests. Verify Actions on the final commit, repeat the phone demo, and complete the coursework submissions. |
+
+Review each milestone before starting the next and make a focused commit after each verified increment.
+
+## Student ownership
+
+A proposed substantial contribution is the editor's layout and preset logic plus its controls and unit tests. A layout function turns a chosen paper size, padding, and gutter into four photo rectangles. A preset supplies colors and sticker placement, while the component renders those choices. This lets the same layout drive preview and export. Another option is the booth sequence and pose picker, where timer cleanup, awaited captures, and explicit session states determine whether callbacks can still change a cancelled session.
+
+## Test strategy
+
+Use four focused automated tests as the relevant logic lands: four captures in order with a fake clock and shutter, cancellation preventing stale completions from changing the session, pose selection avoiding adjacent repeats with deterministic randomness, and layout geometry keeping all four cells within bounds with the intended spacing and order. Prefer Node's built-in test runner on plain TypeScript with a pinned compatible Node version. Use Expo's Jest preset if tests need React Native components or native mocks.
+
+Proposed GitHub Actions on every push and pull request: install from the npm lockfile, run lint and TypeScript checks, and run the automated suite. Record actual results in REVIEW.md. The physical iPhone checks above cover native behavior separately from unit tests.
+
+## SDK references
+
+[Expo SDK 58](https://docs.expo.dev/versions/v58.0.0/) · [Expo Router](https://docs.expo.dev/router/introduction/) · [Camera](https://docs.expo.dev/versions/v58.0.0/sdk/camera/) · [View-shot](https://docs.expo.dev/versions/v58.0.0/sdk/captureRef/) · [FileSystem](https://docs.expo.dev/versions/v58.0.0/sdk/filesystem/) · [SQLite](https://docs.expo.dev/versions/v58.0.0/sdk/sqlite/) · [MediaLibrary](https://docs.expo.dev/versions/v58.0.0/sdk/media-library/) · [Sharing](https://docs.expo.dev/versions/v58.0.0/sdk/sharing/)
+
+## Approved Milestone 1 prototype
+
+Use four manual shutter taps to isolate camera and export behavior. The prototype uses a fixed vertical layout and previews the generated PNG before saving or sharing it. The student owns the final layout geometry function and preset controls in the editor milestone. Additional layouts, individual retakes, and filters stay deferred until the core workflow is verified. Pause after this prototype for student iPhone testing and feedback.
+
+## Approved Milestone 2 booth
+
+Home opens a dedicated booth screen in the Expo Router stack. A session locks the selected lens, shows a three-second countdown and a fresh pose for each of four shots, and checks off each successful capture with a short flash. Cancellation on exit or background clears progress and discards late shutter results. A complete session opens a four-shot review with a full retake and a handoff to the existing fixed-strip export screen. Completed photo URIs are held in memory across these screens. The student owns the production strip geometry and preset controls in Milestone 3.

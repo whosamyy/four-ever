@@ -1,0 +1,251 @@
+# Four Ever prompt log
+
+## November 28, 2026 - Initial project brief
+
+Tool used: OpenAI Codex (GPT-6 model family, exact variant unavailable). Used for assignment and SDK research, repository inspection, baseline checks, and drafting the planning documents. No application code was authored in this milestone.
+
+### Verbatim initial prompt
+
+```text
+I'm building a mobile app called Four Ever for my Carnegie Mellon 15-114 final capstone project.
+
+Here are the official project requirements:
+https://www.cs.cmu.edu/~113/project3.html
+
+Read these requirements carefully and use them as constraints throughout development. If you cannot access the webpage, let me know instead of assuming the requirements.
+
+## Project Concept
+
+Four Ever is a pocket photo booth app inspired by Korean four-cut photo booths. Users can take four consecutive photos with friends, customize them into personalized photo strips, save their memories, and share the finished strips.
+
+The name Four Ever represents four photos and memories that last forever. I want this to be an app that people would genuinely enjoy using with their friends.
+
+## Planned Features
+
+- Automatic four-photo capture with a countdown
+- Front and rear camera support
+- Fun and randomized pose suggestions
+- Photo preview and retake options
+- Customizable photo strip layouts
+- Different frames, colors, stickers, and captions
+- Photo filters
+- A persistent memories gallery
+- Ability to export photo strips to the phone's photo library
+- Ability to share finished photo strips with friends
+
+## Technical Requirements
+
+- Use my existing React Native and Expo project, four-ever.
+- I have already created the project and successfully connected it to Expo Go on my physical iPhone.
+- Maintain compatibility with my existing Expo SDK and Expo Go.
+- Use SQLite for persistent photo strip records and local file storage for images.
+- Keep the architecture modular, understandable, and reasonably simple.
+- Avoid unnecessary dependencies, paid services, or external backends.
+- Handle camera permissions, storage permissions, and potential errors gracefully.
+- Prioritize functionality on a physical iPhone rather than just a simulator.
+
+## Design Direction
+
+I want a distinctive, nostalgic Korean photo booth aesthetic.
+
+Use:
+- Soft cream, pastel pink, and cherry red
+- Vintage-inspired typography
+- Film-inspired details
+- Cute illustrations and decorative elements
+- Playful animations and interactions
+- Thoughtfully designed buttons and navigation
+- Consistent visual styling throughout the app
+
+The app should feel personal, youthful, nostalgic, and polished. Avoid generic AI-generated app designs, excessive gradients, repetitive cards, and dashboard-like interfaces.
+
+## Documentation and Coursework Requirements
+
+Throughout development, follow the official course requirements and maintain the following files:
+
+**SPEC.md**
+- Project goals
+- Feature requirements
+- Technical architecture
+- Implementation milestones
+- Design decisions
+- Acceptance criteria
+
+**REVIEW.md**
+- Implementation reviews
+- Identified bugs and issues
+- Testing results
+- Changes made after feedback
+- Outstanding limitations
+
+**prompt_log.md**
+- Record significant prompts verbatim, including this entire initial prompt.
+- Document which AI tools and models were used when known.
+- Record important implementation decisions, iterations, debugging, and changes.
+- Update this file throughout development, not just at the end.
+- Do not invent prompts or development history.
+
+**README.md**
+- Create a skeleton based on the official assignment requirements.
+- Include appropriate sections for the project description, features, installation, usage, architecture, testing, limitations, and AI usage.
+- Leave student-authored content for me to complete according to the course's AI usage rules.
+
+**REFLECTION.md**
+- I will write my reflection independently.
+- Do not generate or edit my reflection.
+
+**Testing and CI**
+- Plan for 3–5 meaningful automated tests, or the number specified by the official assignment.
+- Set up GitHub Actions for continuous integration.
+- Record actual testing results.
+- Do not fabricate successful tests, development hours, personal contributions, or decisions.
+
+## Development Workflow
+
+Do not build the entire application in one pass. I want to develop incrementally, review each milestone, test features on my physical phone, and make my own design and technical decisions.
+
+I also need to personally write or modify substantial parts of the code. Identify meaningful features or components that I can implement myself, and explain the relevant concepts so I understand how my application works.
+
+Keep track of meaningful milestones so I can make GitHub commits throughout development.
+
+When implementing features:
+- Explain important technical decisions and tradeoffs.
+- Keep code readable and appropriate for an undergraduate CS student.
+- Avoid unnecessary complexity and overengineering.
+- Do not modify unrelated files unnecessarily.
+- Tell me exactly how to test each completed feature.
+- Update the relevant documentation and prompt log.
+- Be transparent about bugs, limitations, and untested functionality.
+
+## Your First Task
+
+For now:
+
+1. Read the official Project 3 requirements.
+2. Inspect my existing Expo project structure and installed dependencies.
+3. Identify any compatibility issues.
+4. Establish the initial documentation files.
+5. Propose a technical architecture for Four Ever.
+6. Break development into manageable milestones.
+7. Identify which components I could personally implement.
+8. Propose a testing strategy.
+9. Identify any potential technical risks, especially involving camera functionality, image composition, SQLite, and Expo Go compatibility.
+
+Do not implement the main application features yet. Present your proposed plan first so I can review it and provide feedback before we begin building.
+
+I want this project to demonstrate genuine learning, creativity, technical understanding, and thoughtful AI-assisted development, not simply be an application generated entirely by AI.
+```
+
+### Work recorded
+
+- Read the CMU Project 3 requirements and Expo SDK 58 references. Proposed Expo/React Native plus SQLite as the two qualifying technical elements.
+- Inspected the starter repository and checked installed dependencies. Local Expo dependency validation found no mismatches. TypeScript surfaced a web navigation ref mismatch, and lint stopped at its dependency bootstrap. See REVIEW.md for the baseline.
+- Proposed testing camera and image export on the physical iPhone first, using one strip view for preview and export, and storing finished image files separately from SQLite metadata. These choices are pending student review.
+- Student-authored code in this milestone: no new contribution was observed during this audit. The student reported setting up the existing project and connecting Expo Go on a physical iPhone.
+
+## November 28, 2026 - Approval and Milestone 1
+
+### Verbatim user prompt
+
+```text
+I approve the proposed architecture, specification, and development milestones.
+
+
+
+Please proceed with the following:
+
+1. Resolve the existing starter project typecheck and lint issues without introducing unnecessary dependencies.
+2. Begin Milestone 1: verifying the physical iPhone camera and photo export workflow.
+3. Implement a simple prototype that allows me to:
+   - Switch between front and rear cameras.
+   - Capture four photos.
+   - Compose the four photos into a vertical photo strip.
+   - Preview the generated strip.
+   - Save it to my iPhone's photo library.
+   - Share it using the native share sheet.
+4. Maintain compatibility with my existing Expo SDK and Expo Go.
+5. Provide exact instructions for testing each feature on my physical iPhone.
+6. Update SPEC.md, REVIEW\.md, and prompt_log.md as appropriate, including this approval prompt verbatim.
+
+I agree with deferring additional layouts, individual retakes, and filters until the core functionality is verified.
+
+
+
+I also agree to personally implement meaningful parts of the strip editor, including the layout geometry function and preset controls. Please reserve those final production components for me and guide me through implementing them when we reach that milestone.
+
+
+
+For the final app, I still want a distinctive, cute, nostalgic Korean photo booth aesthetic. However, functionality should come first during this initial prototype.
+
+
+
+Do not proceed beyond Milestone 1 until I have tested the prototype and provided feedback. Do not mark physical-device tests as passing until I confirm the results.
+
+
+
+Keep the implementation readable, modular, and easy for me to understand and explain during my oral exam.
+```
+
+### Work recorded
+
+- OpenAI Codex (GPT-6 model family, exact variant unavailable) researched SDK 58, fixed the starter checks, and wrote the temporary camera and export prototype plus device test instructions. The student approved the architecture and reserved the production editor geometry and preset controls for their own implementation.
+- Expo's package installer initially encountered a DNS error. A network-enabled retry installed the requested modules. Lint then flagged the starter web hydration effect, which was changed to use server and client snapshots.
+- Used manual captures and a fixed four-cell view to isolate native capture and export. The PNG is generated after all four images load and is used for both Photos and Sharing.
+- Lint, typecheck, and iOS export passed locally. The student has not yet reported the results of physical iPhone testing. See REVIEW.md for the test steps and actual results when available.
+
+## Milestone 2 - Device confirmation and booth implementation
+
+### Verbatim user prompt
+
+```text
+I tested the Milestone 1 prototype on my physical iPhone using Expo Go, and the core workflow works successfully.
+
+
+
+I approve proceeding to Milestone 2: the actual photo booth experience.
+
+
+
+Please implement the following:
+
+- A dedicated photo booth screen with a live camera preview.
+- A start button that initiates an automatic four-photo session.
+- A visible three-second countdown before each photo.
+- Fun, randomized pose suggestions between photos.
+- A brief camera flash animation when each photo is captured.
+- Progress indicators showing which of the four photos have been taken.
+- Front and rear camera switching before starting a session.
+- Automatic transition to a preview screen after all four photos are captured.
+- An option to retake the entire session.
+- An option to continue to the photo strip editor.
+- Safe cancellation when the user exits the booth or backgrounds the app.
+
+Make the experience feel like an authentic Korean photo booth. Begin incorporating the nostalgic cream, pastel pink, and cherry red aesthetic, with playful typography and smooth animations.
+
+
+
+Preserve the working camera and export functionality from Milestone 1. Do not introduce unnecessary dependencies or break Expo Go compatibility.
+
+
+
+Keep the final strip editor geometry and preset controls reserved for my personal implementation in Milestone 3.
+
+
+
+Update SPEC.md, REVIEW\.md, and prompt_log.md, including this prompt verbatim. Record my successful physical-device test without inventing specific measurements or additional test results.
+
+
+
+Run lint and typecheck after implementation, and provide instructions for testing Milestone 2 on my iPhone.
+
+
+
+Do not proceed to Milestone 3 until I have reviewed and tested Milestone 2.
+```
+
+### Work recorded
+
+- The student verified the Milestone 1 core workflow in Expo Go on a physical iPhone and approved the next milestone. The student reserved the final strip editor geometry and preset controls.
+- OpenAI Codex (GPT-6 model family, exact variant unavailable) reviewed the SDK 58 docs, implemented the booth and review screens, integrated the existing fixed-strip export, and added capture-sequence tests.
+- Used a cancellable sequence with an awaited shutter for each shot and sampled poses without replacement. The photo review and export screens share completed URI state through a small React provider.
+- Automated capture tests, lint, typecheck, and iOS bundling passed locally. Milestone 2 phone results are pending student feedback.
