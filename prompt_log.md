@@ -646,3 +646,210 @@ Update SPEC.md, REVIEW\.md, and prompt_log.md, including this prompt verbatim. R
 - OpenAI Codex (GPT-6 model family, exact variant unavailable) inspected the editor and Expo SDK 58 docs, designed and rasterized original sticker and pattern artwork with an offline Python/Pillow script, and integrated the decoration metadata, artwork loading, and shared strip rendering. Pillow was used for offline artwork creation only.
 - The student supplied the aesthetic brief. The existing geometry and preset control foundation came from the student's earlier work with ChatGPT. Codex added new preset metadata and preview artwork to that control. No new student-written code was supplied on this turn.
 - The selected illustrations, theme pattern, and header art share the photo canvas used by the current exporter. The composition keeps stickers in a wrapping footer. Visual inspection covered the asset sheet. Local checks passed and iPhone checks remain pending.
+
+## Milestone 5 - Theme thumbnails and sticker packs
+
+### Verbatim user prompt
+
+```text
+I want to add cute photo strip themes and sticker packs to Four Ever.
+
+
+
+Please improve the editor so the photo strips feel much more visually appealing, creative, and polished.
+
+## Themes
+
+Add several cute and visually distinct strip themes. I want each theme to feel like a full design, not just a different background color.
+
+
+
+Please implement theme presets inspired by:
+
+- Strawberry Milk
+- Cherry Pop
+- Coquette
+- Classic Film
+- Scrapbook
+- Matcha Picnic
+- Y2K Sparkle
+- Love Letter
+
+Each theme should have its own:
+
+- color palette
+- border/frame treatment
+- decorative details
+- footer/caption style
+- date styling
+
+Examples of decorative details:
+
+- gingham
+- checkerboard
+- scalloped edges
+- lace borders
+- film-strip details
+- washi tape
+- doodles
+- cherries
+- strawberries
+- bows
+- flowers
+- stars
+- sparkles
+
+Keep the designs cute, cohesive, and readable. Decorations should not cover important parts of the photos.
+
+## Stickers
+
+Replace simple emoji-like decorations with a more intentional sticker system.
+
+
+
+Please create cute sticker packs using a simple Expo Go-compatible approach, preferably local transparent PNG assets or another lightweight asset/component approach.
+
+
+
+Sticker ideas:
+
+- bows
+- hearts
+- stars
+- sparkles
+- flowers
+- cherries
+- strawberries
+- ribbons
+- teddy bears
+- butterflies
+- clouds
+- washi tape
+- handwritten labels
+
+Please organize stickers in a clean way, such as small themed packs or categories.
+
+## Editor UX
+
+- Show miniature visual previews of the themes instead of just plain color swatches.
+- Show sticker thumbnails in the controls.
+- Keep the controls simple and easy to use on iPhone.
+- Preserve live preview parity with the exported PNG.
+- Keep the implementation manageable and reliable.
+
+Please first inspect the current editor implementation and propose the simplest good-looking implementation path, then implement it.
+
+
+
+Preserve all current working functionality. Update SPEC.md, REVIEW\.md, and prompt_log.md. Run lint, typecheck, tests, and iOS bundling. Then give me iPhone testing instructions.
+```
+
+### Work recorded
+
+- The student requested eight featured themes, miniature theme previews, and grouped stickers. OpenAI Codex (GPT-6 model family, exact variant unavailable) inspected the current editor and implemented the theme rail, categorized picker, added preset art, and expanded the export readiness checks that were already in place.
+- Codex created nine local PNG assets using the same offline Python/Pillow drawing approach as the earlier decoration work. Seven are illustrations and two are frame textures. Six illustrations are selectable stickers and the envelope is theme artwork. No runtime dependency was added. The student's existing four-cut geometry and the earlier ChatGPT-assisted preset foundation remain in use.
+- An interim typecheck caught a style guard that could be a numeric asset ID instead of a Boolean. Codex corrected it. Final lint, typecheck, four existing tests, and iOS bundling passed. iPhone testing remains pending.
+
+## Milestone 5 - Expanded themes and interactive placement
+
+### Verbatim user prompt
+
+```text
+I want to build upon the existing nine decorative themes and seven original illustrated stickers. Do not replace or remove the existing designs.
+
+
+
+I want the editor to offer a more creative and personalized decorating experience.
+
+### Additional themes
+
+Add the following visually distinctive themes:
+
+- Teddy Bear Café: cream and caramel colors, brown gingham, illustrated teddy bears, and cozy café details.
+- Cloud Nine: baby blue, fluffy clouds, crescent moons, and dreamy stars.
+- Love Letter: vintage stationery, postage stamps, handwritten hearts, and romantic details.
+- Doodle Diary: colorful hand-drawn doodles, notebook patterns, and playful illustrations.
+- Matcha Picnic: sage green gingham, daisies, and cute picnic-inspired illustrations.
+- Midnight Memories: dark navy, silver stars, celestial details, and elegant typography.
+
+Make these actual decorative frame designs, not simply different background colors.
+
+### Expanded sticker collection
+
+Create additional original transparent PNG illustrations, matching the quality and cohesive style of the existing assets.
+
+
+
+Include:
+
+- Teddy bears
+- Strawberries
+- Butterflies
+- Clouds
+- Crescent moons
+- Cute cats and bunnies
+- Pearl hearts
+- Washi tape
+- Vintage postage stamps
+- Handwritten labels such as "besties", "love you", "with you", and "forever"
+- Different ribbon and bow designs
+
+Organize stickers into categories so the editor does not become cluttered.
+
+### Interactive sticker placement
+
+Currently, stickers are restricted to the footer. I want users to have more creative freedom.
+
+
+
+Investigate implementing:
+
+- Tap a sticker to add it to the strip.
+- Drag stickers around the strip.
+- Resize stickers.
+- Rotate stickers.
+- Select and remove individual stickers.
+- Add multiple copies of the same sticker.
+
+If freeform dragging, resizing, and rotation introduce significant complexity, propose a simpler reliable implementation using selectable placement positions and size controls.
+
+
+
+Store sticker positions relative to the canvas dimensions so decorations remain correctly positioned in the exported PNG.
+
+### Editor improvements
+
+- Show miniature previews of the actual decorative themes.
+- Show sticker artwork thumbnails.
+- Organize customization into tabs or categories such as Themes, Stickers, Text, and Layout.
+- Keep the photo strip preview prominent.
+- Make the editor feel like a cute digital scrapbook decorating tool.
+- Ensure the exported PNG matches the live preview.
+- Preserve customization state when tapping Keep decorating.
+
+### Technical requirements
+
+Preserve all existing camera, capture, export, sharing, and SQLite functionality.
+
+
+
+Maintain Expo Go compatibility. Reuse existing infrastructure wherever possible and avoid unnecessary dependencies.
+
+
+
+First inspect the current implementation and explain the feasibility of interactive sticker placement. Prioritize a polished and reliable experience over unnecessary complexity.
+
+
+
+Keep the 2×2 layout geometry and selection logic reserved for my personal coding contribution.
+
+
+
+Update SPEC.md, REVIEW\.md, and prompt_log.md, including this prompt verbatim. Run lint, typecheck, automated tests, and iOS bundling. Provide physical iPhone testing instructions.
+```
+
+### Work recorded
+
+- The student requested additive theme and sticker work, per-copy decoration controls, and reserved the 2×2 layout. The working tree already contained Codex's previous theme-thumbnail and sticker-pack implementation. That work was retained.
+- OpenAI Codex (GPT-6 model family, exact variant unavailable) researched Expo SDK 58 gesture and capture support, selected normalized preset placement in place of freeform transforms, authored new offline PNG art and theme metadata, and implemented the three editor tabs and per-copy inspector. The photo geometry from the student and ChatGPT collaboration remains in use. No new student-authored code was supplied in this turn.
+- Codex added one automated test for normalized sticker placement and checked the artwork contact sheet. Lint, typecheck, all five automated tests, and iOS bundling passed locally. No physical-device testing results were supplied.

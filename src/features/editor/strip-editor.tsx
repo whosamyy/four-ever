@@ -7,8 +7,11 @@ import { saveMemory } from '@/features/memories/store';
 import { saveStripToPhotos, shareStripImage } from '@/features/memories/strip-export';
 import { PresetControls, presets, type Preset } from '@/features/preset-controls';
 
+import { StickerControls, StickerInspector, type StickerPackId, type StickerUpdate } from './sticker-controls';
 import StripCanvas from './strip-canvas';
-import { decorations, stickers, type StickerId, type StripAppearance, type StripDetails } from './strip-design';
+import { decorations, type StickerId, type StripAppearance, type StripDetails } from './strip-design';
+
+const editorTabs = ['Themes', 'Stickers', 'Text'] as const;
 
 type Props = {
   photos: string[];
@@ -19,9 +22,14 @@ export default function StripEditor({ photos, onReset }: Props) {
   const strip = useRef<ElementRef<typeof View>>(null);
   const captureUri = useRef<string | null>(null);
   const mounted = useRef(false);
-  const [details, setDetails] = useState<StripDetails>({ caption: '', stickerIds: [], showDate: false });
+  const nextStickerId = useRef(0);
+  const [details, setDetails] = useState<StripDetails>({ caption: '', stickers: [], showDate: false });
+  const [tab, setTab] = useState<(typeof editorTabs)[number]>('Themes');
+  const [activeStickerId, setActiveStickerId] = useState<number>();
+  const activeSticker = details.stickers.find(({ id }) => id === activeStickerId);
   const [dateLabel] = useState(() => new Date().toLocaleDateString());
   const [stripSize, setStripSize] = useState({ width: 0, height: 0 });
+  const [stickerPack, setStickerPack] = useState<StickerPackId>('sweet');
   const [selectedPreset, setSelectedPreset] = useState<Preset>(presets[0]);
   const appearance: StripAppearance = {
     frameColor: selectedPreset.color,
@@ -38,8 +46,9 @@ export default function StripEditor({ photos, onReset }: Props) {
   const [message, setMessage] = useState('');
   const [showSettings, setShowSettings] = useState(false);
   const decorationKey = selectedPreset.decoration;
-  const requiredDecorations = [`${decorationKey}:mark`, ...details.stickerIds];
+  const requiredDecorations = [`${decorationKey}:mark`, ...details.stickers.map(({ id }) => `sticker-${id}`)];
   if (appearance.decoration.pattern) requiredDecorations.push(`${decorationKey}:pattern`);
+  if (appearance.decoration.cornerMark) requiredDecorations.push(`${decorationKey}:corner`);
   const readyToGenerate = stripSize.height > 0 && loadedPhotos.length === photos.length
     && requiredDecorations.every((key) => loadedDecorations.includes(key));
 
@@ -58,15 +67,34 @@ export default function StripEditor({ photos, onReset }: Props) {
     setMessage('');
   }
 
-  function toggleSticker(id: StickerId) {
+  function addSticker(artwork: StickerId) {
     if (operationInFlight.current) return;
-    setLoadedDecorations((loaded) => loaded.filter((key) => key !== id));
+    const id = ++nextStickerId.current;
     setDetails((current) => ({
       ...current,
-      stickerIds: current.stickerIds.includes(id)
-        ? current.stickerIds.filter((sticker) => sticker !== id)
-        : [...current.stickerIds, id],
+      stickers: [...current.stickers, { id, artwork, position: null, size: 'Small', tilt: 0 }],
     }));
+    setActiveStickerId(id);
+  }
+
+  function updateSticker(update: StickerUpdate) {
+    if (operationInFlight.current || !activeSticker) return;
+    // Moving between the footer and the overlay remounts that image.
+    if (update.position !== undefined && !!update.position !== !!activeSticker.position) {
+      setLoadedDecorations((loaded) => loaded.filter((key) => key !== `sticker-${activeSticker.id}`));
+    }
+    setDetails((current) => ({
+      ...current,
+      stickers: current.stickers.map((item) => item.id === activeSticker.id ? { ...item, ...update } : item),
+    }));
+  }
+
+  function removeSticker() {
+    if (operationInFlight.current || !activeSticker) return;
+    const remaining = details.stickers.filter(({ id }) => id !== activeSticker.id);
+    setDetails((current) => ({ ...current, stickers: remaining }));
+    setLoadedDecorations((loaded) => loaded.filter((key) => key !== `sticker-${activeSticker.id}`));
+    setActiveStickerId(remaining.at(-1)?.id);
   }
 
   function editStrip() {
@@ -168,13 +196,36 @@ export default function StripEditor({ photos, onReset }: Props) {
         </>
       ) : (
         <>
-          <View style={styles.workbench}>
+          <View style={styles.tabRow} accessibilityRole="tablist">
+            {editorTabs.map((option) => (
+              <Pressable
+                key={option}
+                accessibilityRole="tab"
+                accessibilityState={{ selected: option === tab, disabled: busy }}
+                disabled={busy}
+                onPress={() => setTab(option)}
+                style={[styles.tab, option === tab && styles.activeTab]}>
+                <Text style={[styles.tabLabel, option === tab && styles.activeTabLabel]}>{option}</Text>
+              </Pressable>
+            ))}
+          </View>
+          {tab === 'Themes' && <PresetControls selected={selectedPreset} onSelect={selectPreset} disabled={busy} />}
+          {tab === 'Stickers' && (
+            <StickerControls
+              packId={stickerPack}
+              disabled={busy}
+              onSelectPack={setStickerPack}
+              onAddSticker={addSticker}
+            />
+          )}
+          <View style={[styles.workbench, tab === 'Themes' && styles.centered]}>
             <View
               style={styles.stripColumn}
               onLayout={({ nativeEvent: { layout: { width, height } } }) => setStripSize({ width, height })}>
               <StripCanvas
                 photos={photos}
                 width={stripSize.width}
+                height={stripSize.height}
                 details={details}
                 dateLabel={dateLabel}
                 appearance={appearance}
@@ -186,49 +237,44 @@ export default function StripEditor({ photos, onReset }: Props) {
                 onDecorationError={() => setMessage('A decoration could not load. Try choosing another theme or sticker.')}
               />
             </View>
-            <View style={styles.controls}>
-              <PresetControls selected={selectedPreset} onSelect={selectPreset} disabled={busy} />
-              <Text style={styles.heading}>Caption</Text>
-              <TextInput
-                accessibilityLabel="Caption"
-                placeholder="Write a little note"
-                placeholderTextColor="#795862"
-                value={details.caption}
-                maxLength={48}
-                multiline
-                editable={!busy}
-                onChangeText={(caption) => setDetails((current) => ({ ...current, caption }))}
-                style={styles.captionInput}
-              />
-              <Text style={styles.heading}>Stickers</Text>
-              <View style={styles.stickerGrid}>
-                {stickers.map(({ id, label, source }) => {
-                  const selected = details.stickerIds.includes(id);
-                  return (
-                    <Pressable
-                      key={id}
-                      accessibilityRole="checkbox"
-                      accessibilityLabel={label}
-                      accessibilityState={{ checked: selected }}
-                      disabled={busy}
-                      onPress={() => toggleSticker(id)}
-                      style={[styles.stickerButton, selected && styles.stickerSelected]}>
-                      <Image accessible={false} source={source} style={styles.stickerIcon} />
-                    </Pressable>
-                  );
-                })}
-              </View>
-              <View style={styles.dateControl}>
-                <Text style={styles.heading}>Date stamp</Text>
-                <Switch
-                  accessibilityLabel="Date stamp"
-                  value={details.showDate}
+            {tab === 'Stickers' && (
+              <View style={styles.controls}>
+                <StickerInspector
+                  stickers={details.stickers}
+                  active={activeSticker}
                   disabled={busy}
-                  trackColor={{ true: boothColors.cherry }}
-                  onValueChange={(showDate) => setDetails((current) => ({ ...current, showDate }))}
+                  onSelect={setActiveStickerId}
+                  onUpdate={updateSticker}
+                  onRemove={removeSticker}
                 />
               </View>
-            </View>
+            )}
+            {tab === 'Text' && (
+              <View style={styles.controls}>
+                <Text style={styles.heading}>Caption</Text>
+                <TextInput
+                  accessibilityLabel="Caption"
+                  placeholder="Write a little note"
+                  placeholderTextColor="#795862"
+                  value={details.caption}
+                  maxLength={48}
+                  multiline
+                  editable={!busy}
+                  onChangeText={(caption) => setDetails((current) => ({ ...current, caption }))}
+                  style={styles.captionInput}
+                />
+                <View style={styles.dateControl}>
+                  <Text style={styles.heading}>Date stamp</Text>
+                  <Switch
+                    accessibilityLabel="Date stamp"
+                    value={details.showDate}
+                    disabled={busy}
+                    trackColor={{ true: boothColors.cherry }}
+                    onValueChange={(showDate) => setDetails((current) => ({ ...current, showDate }))}
+                  />
+                </View>
+              </View>
+            )}
           </View>
           <BoothButton
             label={busy ? 'Generating…' : 'Generate strip'}
@@ -253,8 +299,14 @@ export default function StripEditor({ photos, onReset }: Props) {
 
 const styles = StyleSheet.create({
   workbench: { flexDirection: 'row', alignItems: 'flex-start', gap: 12 },
-  stripColumn: { flex: 1.35, borderRadius: 4, boxShadow: '0 3px 10px #522b3526' },
-  controls: { flex: 1, gap: 8, padding: 10, borderRadius: 14, backgroundColor: boothColors.pink },
+  centered: { justifyContent: 'center' },
+  stripColumn: { width: '56%', borderRadius: 4, boxShadow: '0 3px 10px #522b3526' },
+  controls: { flex: 1, minWidth: 0, gap: 8, padding: 7, borderRadius: 14, backgroundColor: boothColors.pink },
+  tabRow: { flexDirection: 'row', gap: 6 },
+  tab: { flex: 1, minHeight: 44, justifyContent: 'center', borderRadius: 12, backgroundColor: boothColors.pink },
+  activeTab: { backgroundColor: boothColors.cherry },
+  tabLabel: { fontWeight: '700', color: boothColors.ink, textAlign: 'center' },
+  activeTabLabel: { color: '#fff' },
   heading: { color: boothColors.ink, fontWeight: '700' },
   captionInput: {
     minHeight: 74,
@@ -264,17 +316,6 @@ const styles = StyleSheet.create({
     color: boothColors.ink,
     fontSize: 15,
   },
-  stickerGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 5 },
-  stickerButton: {
-    minWidth: 44,
-    minHeight: 44,
-    borderRadius: 8,
-    backgroundColor: boothColors.cream,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  stickerSelected: { backgroundColor: boothColors.cherry },
-  stickerIcon: { width: 35, height: 35, resizeMode: 'contain' },
   dateControl: { alignItems: 'flex-start', gap: 6 },
   exportPreview: { alignSelf: 'center', width: '65%' },
   message: { textAlign: 'center', color: boothColors.cherry, fontWeight: '600' },

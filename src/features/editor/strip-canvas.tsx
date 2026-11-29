@@ -3,11 +3,13 @@ import { Image, StyleSheet, Text, View } from 'react-native';
 
 import { getStripLayout } from '@/features/strip-layout';
 
-import { stickers, type StripAppearance, type StripDetails } from './strip-design';
+import { getStickerFrame, stickerSizes } from './sticker-placement';
+import { stickerArtwork, type StripAppearance, type StripDetails } from './strip-design';
 
 type Props = {
   photos: string[];
   width: number;
+  height: number;
   details: StripDetails;
   appearance: StripAppearance;
   dateLabel: string;
@@ -20,15 +22,18 @@ type Props = {
 };
 
 export default function StripCanvas({
-  photos, width, details, appearance, dateLabel, captureTarget, onPhotoLoad, onPhotoError,
+  photos, width, height, details, appearance, dateLabel, captureTarget, onPhotoLoad, onPhotoError,
   decorationKey, onDecorationLoad, onDecorationError,
 }: Props) {
   const { frameColor, inkColor, decoration } = appearance;
-  const { pattern, mark, accent, footer, rule, captionFont, dateStamp, photoRadius, filmRail } = decoration;
+  const {
+    pattern, mark, accent, footer, rule, captionFont, captionItalic,
+    dateStamp, dateFill, photoRadius, filmRail, cornerMark,
+  } = decoration;
   const inset = filmRail ? 16 : 11;
   const layout = width > inset * 2 ? getStripLayout(width, inset, 7, 3 / 2) : null;
   const caption = details.caption.trim();
-  const selectedStickers = stickers.filter(({ id }) => details.stickerIds.includes(id));
+  const footerStickers = details.stickers.filter(({ position }) => position === null);
 
   return (
     <View ref={captureTarget} collapsable={false} style={[styles.paper, { backgroundColor: frameColor }]}>
@@ -81,34 +86,75 @@ export default function StripCanvas({
           })}
         </View>
       )}
-      <View style={[styles.footer, { backgroundColor: footer, borderColor: accent, borderStyle: rule }]}>
-        {!!selectedStickers.length && (
-          <View style={styles.stickers} accessibilityLabel={selectedStickers.map(({ label }) => label).join(', ')}>
-            {selectedStickers.map(({ id, source }) => (
-              <Image
-                key={id}
-                accessible={false}
-                source={source}
-                style={styles.sticker}
-                onLoad={() => onDecorationLoad(id)}
-                onError={onDecorationError}
-              />
-            ))}
+      <View style={[
+        styles.footer,
+        { backgroundColor: footer, borderColor: accent, borderStyle: rule },
+        !!cornerMark && styles.footerWithCorner,
+      ]}>
+        {!!footerStickers.length && (
+          <View style={styles.stickers}>
+            {footerStickers.map(({ id, artwork, size, tilt }) => {
+              const side = width * stickerSizes[size];
+              return (
+                <Image
+                  key={id}
+                  accessible={false}
+                  source={stickerArtwork[artwork].source}
+                  style={[
+                    styles.sticker, styles.footerSticker,
+                    { width: side, height: side, transform: [{ rotate: `${tilt}deg` }] },
+                  ]}
+                  onLoad={() => onDecorationLoad(`sticker-${id}`)}
+                  onError={onDecorationError}
+                />
+              );
+            })}
           </View>
         )}
         {!!caption && (
-          <Text style={[styles.caption, { color: inkColor, fontFamily: captionFont }]}>{caption}</Text>
+          <Text style={[
+            styles.caption, { color: inkColor, fontFamily: captionFont },
+            captionItalic && styles.italic,
+          ]}>{caption}</Text>
         )}
         {details.showDate && (
           <View style={[
             styles.dateStamp,
-            { borderColor: accent },
-            dateStamp === 'pill' ? styles.datePill : styles.dateTicket,
+            { borderColor: accent, backgroundColor: dateFill },
+            styles[dateStamp],
           ]}>
             <Text style={[styles.date, { color: inkColor, fontFamily: captionFont }]}>{dateLabel}</Text>
           </View>
         )}
+        {!!cornerMark && (
+          <Image
+            key={`${decorationKey}:corner`}
+            accessible={false}
+            source={cornerMark}
+            style={styles.cornerArt}
+            onLoad={() => onDecorationLoad(`${decorationKey}:corner`)}
+            onError={onDecorationError}
+          />
+        )}
       </View>
+      {width > 0 && height > 0 && (
+        <View style={StyleSheet.absoluteFill} pointerEvents="none" accessible={false}>
+          {details.stickers.map(({ id, artwork, position, size, tilt }) => position && (
+            <Image
+              key={id}
+              accessible={false}
+              source={stickerArtwork[artwork].source}
+              style={[
+                styles.sticker, styles.placedSticker,
+                getStickerFrame(width, height, position, size),
+                { transform: [{ rotate: `${tilt}deg` }] },
+              ]}
+              onLoad={() => onDecorationLoad(`sticker-${id}`)}
+              onError={onDecorationError}
+            />
+          ))}
+        </View>
+      )}
     </View>
   );
 }
@@ -129,11 +175,18 @@ const styles = StyleSheet.create({
     alignItems: 'center', marginHorizontal: 11, marginTop: 7, marginBottom: 9,
     paddingHorizontal: 4, paddingVertical: 4, gap: 4, borderWidth: 1,
   },
+  footerWithCorner: { paddingBottom: 13 },
+  cornerArt: { position: 'absolute', width: 28, height: 21, right: 1, bottom: -5, resizeMode: 'contain' },
   stickers: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: 2 },
-  sticker: { width: 24, height: 24, resizeMode: 'contain' },
+  sticker: { resizeMode: 'contain' },
+  footerSticker: { margin: 3 },
+  placedSticker: { position: 'absolute' },
   caption: { textAlign: 'center', fontWeight: '700' },
+  italic: { fontStyle: 'italic' },
   date: { fontSize: 10, letterSpacing: 1, textAlign: 'center' },
   dateStamp: { maxWidth: '100%', paddingHorizontal: 6, paddingVertical: 2 },
-  datePill: { borderRadius: 14, borderWidth: 1 },
-  dateTicket: { borderStyle: 'dashed', borderWidth: 1 },
+  pill: { borderRadius: 14, borderWidth: 1 },
+  ticket: { borderStyle: 'dashed', borderWidth: 1 },
+  seal: { borderWidth: 2, borderRadius: 4 },
+  postmark: { borderStyle: 'dotted', borderWidth: 2, borderRadius: 12 },
 });

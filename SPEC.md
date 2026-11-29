@@ -120,3 +120,17 @@ Run lint, TypeScript, the automated tests, and iOS bundling after each increment
 Use the seven original transparent PNG illustrations in `assets/decorations/` both in the sticker tray and in a wrapping strip footer. Each selected sticker appears once, in pack order. The nine presets use combinations of repeatable frame patterns, header illustrations, photo borders, film perforations, and theme-specific caption and date treatments. Existing presets remain available and Coquette, Scrapbook, and Y2K Sparkle extend the set.
 
 The canvas contains the decoration layers and photo slots. Export waits for the four photos and all selected artwork to load, then captures the live canvas with the existing PNG exporter. **Keep decorating** retains theme and sticker choices. Saved Memories remain flattened images. The student's four-cut geometry and reserved 2×2 contribution continue to use the existing layout interfaces.
+
+### Milestone 5 theme previews and sticker packs
+
+The editor shows a horizontal rail of miniature four-cut strips using the theme's palette, artwork, borders, and footer. The eight featured themes are Strawberry Milk, Cherry Pop, Coquette, Classic Film, Scrapbook, Matcha Picnic, Y2K Sparkle, and Love Letter. Vanilla, Matcha, and Blueberry remain available. Matcha Picnic adds sage checkerboard and a tape corner. Love Letter uses ruled stationery, a sealed envelope, and a postmark date treatment. The shared decoration data drives the selector and the live strip.
+
+Sweet, Dreamy, and Keepsakes organize 13 transparent PNG stickers. Browsing a pack does not change the draft's selected sticker IDs. Selected stickers wrap in the footer and the canvas waits for selected art and theme corner embellishments before exporting. Export, Memories, and the original four-cut layout use their existing paths.
+
+### Milestone 5 personalized decorating
+
+Preserve the existing theme names and artwork. Teddy Bear Café, Cloud Nine, Doodle Diary, and Midnight Memories extend the selection. Matcha Picnic and Love Letter build on their existing presets with a daisy and vintage postage illustration. Themes use the same frame metadata in the miniature previews and full strip.
+
+Themes, Stickers, and Text have dedicated editor tabs. Four sticker packs hold original bundled PNGs. Tapping an artwork adds a distinct copy to the wrapping footer. Select any copy from **On this strip** to move it to one of six edge positions, set one of three sizes or tilts, or remove it. Edge positions use normalized canvas centers, sizes scale with canvas width, and each edge slot holds one copy. Footer stickers stay in the wrapping layout. Active tab, pack, sticker selection, placements, caption, and date persist through **Keep decorating**. The 2×2 layout stays reserved for the student's contribution.
+
+The live canvas renders the positioned copies without picker controls. Export waits for each mounted copy to load. A copy moved between the footer and edge rendering layers is treated as pending until its new image view reports readiness. Save to Photos, Share, and Memories reuse the existing PNG.

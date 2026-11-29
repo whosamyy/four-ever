@@ -143,3 +143,31 @@ The student reported that the customizable strip editor worked successfully on a
 3. Type a long caption, turn on **Date stamp**, and select all seven stickers. Check that the stickers wrap in the footer without covering photos or clipping the caption and date. Deselect one, select it again, and switch between a dark and pale frame.
 4. Tap **Generate strip** immediately after changing a preset or sticker. Check that the button becomes available once the artwork appears and that the generated PNG includes the latest pattern, stickers, and date. Compare the same strip in Photos, Files via **Share strip**, and **Memories**.
 5. Tap **Keep decorating**, verify the selections remain, remove a sticker, and regenerate. Verify the new PNG reflects the removal.
+
+### Milestone 5 · Theme art and sticker packs
+
+- Upgraded the selector from motif swatches to miniature four-cut samples. Added Matcha Picnic and Love Letter, retained the existing presets, and enriched the requested themes with stationery accents, footer typography, and date stamp treatments.
+- Added original strawberry, teddy bear, butterfly, cloud, washi tape, and handwritten Love label stickers. The picker shows Sweet, Dreamy, and Keepsakes by category. Choices remain selected across packs and after Keep decorating. The same assets appear in the wrapping footer and the generated PNG.
+- Inspected the new transparent artwork on light and dark backgrounds. Final lint, typecheck, four existing tests, and iOS bundling passed locally. Native appearance, small-screen usability, and export parity await iPhone testing.
+
+#### iPhone test
+
+1. Run `npx expo start --go --tunnel`, scan the fresh QR code, and complete four shots. Open the editor. Swipe the theme rail through all eight featured themes and confirm the existing Vanilla, Matcha, and Blueberry options remain available.
+2. Compare Matcha Picnic and Love Letter with Classic Film and Coquette. Turn on the date stamp and check that the pattern, border, caption, and date change together. Confirm no decorations overlap the photos.
+3. Pick a Strawberry from Sweet, a Butterfly from Dreamy, and a Teddy bear and Washi tape from Keepsakes. Return to Sweet and confirm the Strawberry remains selected. Deselect it and verify that the other packs' choices remain.
+4. Add a long caption and more stickers, then generate the strip. Compare the exported preview and an image saved to Photos or shared to Files. Save another copy to Memories and reopen it.
+5. Tap **Keep decorating** and confirm the theme, visible pack, selections, caption, and date remain. Change themes and generate again. Check the newest PNG reflects the change.
+
+### Milestone 5 · Personalized sticker placement
+
+- Preserved the original nine presets and seven illustrated stickers, and kept the artwork and presets from the prior sticker-pack pass. Added four new themes and developed Love Letter and Matcha Picnic further. The editor now has 15 themes and 26 selectable stickers in four packs.
+- Expo Go-compatible gesture libraries are already present. Freeform manipulation would require scroll arbitration, simultaneous gesture transforms, and extra physical-device checks. The implemented per-copy inspector uses six normalized edge positions, small/medium/large sizes, and straight or ±15° tilts. The wrapping footer is the default. Occupied edge slots are disabled for other copies. The 2×2 geometry and layout selection are still reserved for the student.
+- Verified PNG transparency and inspected an artwork contact sheet. Lint, typecheck, five tests, and iOS bundling passed locally. The new positioning test checks all supported sizes and tilts at two representative canvas sizes. Device interaction and PNG parity are pending.
+
+#### iPhone acceptance checks
+
+1. Launch with `npx expo start --go --tunnel`, scan the fresh QR code, complete four shots, and open the editor. Swipe through the **Themes** rail and compare Teddy Bear Café, Cloud Nine, Doodle Diary, and Midnight Memories. Verify Love Letter and Matcha Picnic still appear, and try one of the original themes.
+2. Open **Stickers**. Add the same sticker twice, then add an illustration from a different pack and a label from **Notes**. Verify that each tap creates a copy and every copy appears in **On this strip**.
+3. Select the first copy and choose **Top left**, **Large**, and **Left**. Select the second and verify **Top left** is unavailable until the slot is freed. Put the second at **Low right**, resize it, and choose **Right**. Remove just the first copy, then verify the slot becomes available again. Move another copy back to **Footer**.
+4. Open **Text**, type a long caption, switch on the date, and return to **Stickers**. Verify the placements remain aligned with the strip as its footer grows. Check that the controls scroll on your iPhone and the large tilted stickers are not clipped at an edge.
+5. Generate a strip, compare the PNG with the live preview, and export it through Photos, Files, and Memories. In **Keep decorating**, verify the theme, copies, positions, sizes, tilts, caption, date, and selected pack are restored. Change one copy and generate again to check that the change appears.
