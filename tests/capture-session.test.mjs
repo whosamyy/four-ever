@@ -2,44 +2,51 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { setImmediate } from 'node:timers/promises';
 
-import { captureSession } from '../src/features/booth/capture-session.ts';
+import { captureSession, posePacks } from '../src/features/booth/capture-session.ts';
 
 async function advance(clock, milliseconds) {
   clock.tick(milliseconds);
   await setImmediate();
 }
 
-test('takes four ordered photos with a three-second countdown and distinct poses', async (t) => {
+test('captures four ordered shots with the selected timer and distinct prompts from the chosen pack', async (t) => {
   t.mock.timers.enable({ apis: ['setTimeout'] });
-  const ticks = [];
-  const poses = [];
-  const progress = [];
-  let captureCount = 0;
 
-  const result = captureSession({
-    signal: new AbortController().signal,
-    takePhoto: async () => `photo-${++captureCount}`,
-    onTick(seconds, pose) {
-      ticks.push(seconds);
-      if (seconds === 3) poses.push(pose);
-    },
-    onTakingPhoto() {},
-    onCaptured: (count) => progress.push(count),
-  });
+  for (const [seconds, posePack] of [[3, 'Random'], [5, 'Besties'], [10, 'Couples'], [3, 'Silly'], [5, 'Cute']]) {
+    const ticks = [];
+    const poses = [];
+    const progress = [];
+    let captureCount = 0;
+    const result = captureSession({
+      signal: new AbortController().signal,
+      settings: { seconds, posePack },
+      takePhoto: async () => `photo-${++captureCount}`,
+      onTick(remaining, pose) {
+        ticks.push(remaining);
+        if (remaining === seconds) poses.push(pose);
+      },
+      onTakingPhoto() {},
+      onCaptured: (count) => progress.push(count),
+    });
 
-  for (let shot = 0; shot < 4; shot++) {
-    await advance(t.mock.timers, 1000);
-    await advance(t.mock.timers, 1000);
-    assert.equal(captureCount, shot);
-    await advance(t.mock.timers, 1000);
-    assert.equal(captureCount, shot + 1);
-    await advance(t.mock.timers, 180);
+    for (let shot = 0; shot < 4; shot++) {
+      for (let tick = 0; tick < seconds - 1; tick++) {
+        await advance(t.mock.timers, 1000);
+        assert.equal(captureCount, shot);
+      }
+      await advance(t.mock.timers, 1000);
+      assert.equal(captureCount, shot + 1);
+      await advance(t.mock.timers, 180);
+    }
+
+    const expectedTicks = Array.from({ length: seconds }, (_, index) => seconds - index);
+    assert.deepEqual(await result, ['photo-1', 'photo-2', 'photo-3', 'photo-4']);
+    assert.deepEqual(ticks, Array.from({ length: 4 }, () => expectedTicks).flat());
+    assert.deepEqual(progress, [1, 2, 3, 4]);
+    assert.equal(new Set(poses).size, 4);
+    const pool = posePack === 'Random' ? Object.values(posePacks).flat() : posePacks[posePack];
+    assert.ok(poses.every((pose) => pool.includes(pose)));
   }
-
-  assert.deepEqual(await result, ['photo-1', 'photo-2', 'photo-3', 'photo-4']);
-  assert.deepEqual(ticks, [3, 2, 1, 3, 2, 1, 3, 2, 1, 3, 2, 1]);
-  assert.deepEqual(progress, [1, 2, 3, 4]);
-  assert.equal(new Set(poses).size, 4);
 });
 
 test('cancelling during the countdown prevents the shutter from firing', async (t) => {

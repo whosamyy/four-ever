@@ -49,7 +49,7 @@ export default function MemoriesGallery() {
           <Text accessible={false} style={styles.heart}>♡</Text>
           <Text style={styles.emptyTitle}>Room for a little memory</Text>
           <Text style={styles.note}>Take four photos and save your first strip here.</Text>
-          <BoothButton label="Enter the booth" onPress={() => router.push('/booth')} />
+          <BoothButton label="Enter the booth" onPress={() => router.push('/booth-setup')} />
         </View>
       ) : (
         <View style={styles.shelf}>
@@ -81,7 +81,7 @@ function MemoryKeepsake({ memory, uri }: Entry) {
           <Text style={styles.note}>Image unavailable</Text>
         </View>
       )}
-      <Text numberOfLines={2} style={styles.caption}>{title}</Text>
+      <Text numberOfLines={3} style={styles.caption}>{title}</Text>
       <Text style={styles.date}>{date}</Text>
     </Pressable>
   );
@@ -107,6 +107,6 @@ const styles = StyleSheet.create({
   tape: { position: 'absolute', top: -6, width: 54, height: 13, backgroundColor: '#f4b8cb', transform: [{ rotate: '-5deg' }] },
   thumbnail: { width: '100%', height: 210 },
   missing: { justifyContent: 'center', backgroundColor: boothColors.cream },
-  caption: { color: boothColors.cherry, fontFamily: 'Georgia', fontWeight: '700', textAlign: 'center' },
+  caption: { width: '100%', color: boothColors.cherry, fontFamily: 'Georgia', fontWeight: '700', textAlign: 'center' },
   date: { color: boothColors.ink, fontSize: 11, fontVariant: ['tabular-nums'] },
 });

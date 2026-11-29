@@ -171,3 +171,50 @@ The student reported that the customizable strip editor worked successfully on a
 3. Select the first copy and choose **Top left**, **Large**, and **Left**. Select the second and verify **Top left** is unavailable until the slot is freed. Put the second at **Low right**, resize it, and choose **Right**. Remove just the first copy, then verify the slot becomes available again. Move another copy back to **Footer**.
 4. Open **Text**, type a long caption, switch on the date, and return to **Stickers**. Verify the placements remain aligned with the strip as its footer grows. Check that the controls scroll on your iPhone and the large tilted stickers are not clipped at an edge.
 5. Generate a strip, compare the PNG with the live preview, and export it through Photos, Files, and Memories. In **Keep decorating**, verify the theme, copies, positions, sizes, tilts, caption, date, and selected pack are restored. Change one copy and generate again to check that the change appears.
+
+### Milestone 5 audit · November 29, 2026
+
+| Requirement | Status | Evidence and remaining work |
+| --- | --- | --- |
+| Selectable countdown | Pending | `capture-session.ts` still uses three seconds before each shot. Add 3, 5, and 10 second choices and pass the selection into the existing cancellation-safe sequence. |
+| Pose packs | Pending | The booth samples unique prompts from one pool. Besties, Couples, Silly, Cute, and Random are still pending. |
+| Booth motion | Partial | The countdown is visible and a brief shutter flash and automatic review are implemented. Animated ticks, a transition polish pass, and Reduce Motion verification remain. |
+| Home and branding | Partial | Home has a booth entrance and the shared palette. The dedicated wordmark, sample strips, ticket details, and entrance polish are pending. |
+| Memories scrapbook | Implemented baseline | Paper cards, pink tape, captions, dates, and a booth-linked empty state ship with the gallery. Compact screen and long-caption review remain. |
+| Custom icon and splash | Pending | `app.json` points to starter assets and blue splash styling. The in-app transition uses the Expo logo. Verify branded in-app visuals in Expo Go and use a native build for standalone icon and release splash checks. |
+| Small-screen usability and navigation | Partial | Shared safe areas, vertical scrolling, horizontal pickers, labeled controls, and dedicated routes exist. The editor is still side by side for Stickers and Text. Verify keyboard reach, larger text, compact widths, and back gestures on iPhone. |
+| Unsaved confirmation | Pending | Review Retake, editor Start over, and the shared Back path do not prompt. The existing gallery deletion dialog only covers saved items. Implement protection for completed unsaved drafts while preserving explicit cancellation during capture. |
+| Editor decoration | Implemented and approved | The student approved 15 themes, 26 illustrations, and preset sticker positions. This closes additional theme and sticker expansion. This approval does not establish new device test results. |
+| 2×2 collage | Pending student contribution | The canvas still uses four-cut geometry. See SPEC.md for the exact file, interface, math, and test guide. |
+| Photo filters | Deferred | SDK feasibility was researched. No filter UI or GPU processing was implemented. |
+
+This was a documentation-only audit. Lint, typecheck, and all five existing tests passed locally. No new iPhone results were supplied.
+
+### Milestone 5 · Booth settings, branding, and draft protection
+
+- Added a booth ticket before camera entry with three timer values and five pose packs. Photos are still awaited in order and cancellation discards late results. The updated capture test checks all durations and pose packs. No runtime dependencies were added.
+- Home uses the new wordmark and sample Strawberry Milk and Classic Film prints. The photo samples were created with OpenAI's built-in ImageGen and formatted locally. The camera icon, launch mark, and adaptive icon assets are under `assets/branding/`. Expo's public config resolves the new icon and splash settings. Expo Go can show the branded in-app transition. The standalone app icon, system launch screen, and Android adaptive icon require a native build for verification.
+- Review and the editor guard destructive navigation. Advancing from review retains the photos. Confirming an exit repeats the original route action. Canceling keeps the draft. After the current design is saved to Photos or Memories, navigation proceeds without the unsaved alert. An edited design is protected again. In-progress export actions also block navigation until they finish.
+- Added keyboard insets and scroll dismissal to the editor, a stacked workbench below 365 points or at font scale 1.3 and above, larger Back touch targets, and fuller memory captions. Lint, typecheck, the five automated tests, and iOS bundling passed locally. No physical iPhone tests were run in this pass.
+
+#### Physical iPhone checks
+
+1. Run `npx expo start --go --tunnel`. Scan the current QR code, open Four Ever, and look for the cream in-app splash, Home wordmark, two sample prints, and **Enter the booth**.
+2. Open the setup ticket, choose a duration and pack, and tap **Open camera**. Run a session for each of 3, 5, and 10 seconds, trying at least two named packs and Random. Verify the selected count applies before each shot, prompts differ within a session, and only four shots appear. Background Expo Go during a countdown and check it returns idle. Repeat with Reduce Motion enabled.
+3. At review, try **Retake session** and Back, including an iOS edge swipe if enabled. Cancel each discard alert and verify the four shots remain. Then confirm Retake and check the selected timer and pack are retained. Complete another session and tap **Continue to strip editor**. Verify it opens without a discard alert.
+4. Customize a strip, then try editor Back and **Start over**. Cancel and confirm the draft stays. Generate and tap **Save to Memories**. Try leaving again and confirm the saved design does not prompt. In another draft, save, tap **Keep decorating**, change the caption, and verify a discard warning returns.
+5. In **Text**, enter a 48-character caption and enable the date. Scroll and dismiss the keyboard. Try larger iOS text or a compact iPhone and verify the tab, picker, and export controls stay reachable. Save and reopen the memory. Confirm the full caption is readable in detail and verify Photos and Share still use the generated strip.
+6. A standalone native build is required to verify the installed iPhone icon and launch screen. The Android adaptive and monochrome variants require an Android native build to verify their launcher treatment.
+
+### Student 2×2 geometry review
+
+- The student implemented the 2×2 geometry in `src/features/strip-layout.ts` using the earlier geometry and guidance. Codex reviewed and tested the student implementation without changing the geometry or connecting it to the editor.
+- The reference case returned four 81 × 54 rectangles in order at (11, 11), (99, 11), (11, 72), and (99, 72), with footer at 126 and total height 197. Tests also covered default vertical compatibility, fractional widths, the 16-point Classic Film inset, matching gutters, boundaries, a custom footer allowance, insufficient width, and non-positive aspect ratios.
+- Direct probes confirmed a remaining validation gap. NaN width propagates to the layout, infinite aspect ratio creates zero-height photos, negative insets can put photos outside the canvas, negative gaps can cause overlaps, and a negative footer can make total height smaller than the photo area. Suggested correction is to check finite inputs, positive width and aspect ratio, and nonnegative padding, gap, and footer allowance before the existing available-width check. The geometry stays as written for the student to decide.
+- Added an npm test command for the existing Node test runner. `npm test` passed 8 tests and `npm run lint` passed. The first `npx tsc --noEmit` hit a missing local TypeScript declaration. Restoring the exact locked TypeScript 6.0.3 declaration from the npm cache resolved it, and the rerun passed. No new device testing occurred.
+
+### Student geometry validation follow-up
+
+- The student added finite-input and nonnegative-spacing validation in `src/features/strip-layout.ts`. Codex preserved the implementation and tested all five numeric parameters with NaN and both infinities, negative spacing on each independent argument, and valid zero padding, gap, and footer height. The existing width and aspect-ratio checks still pass in both modes.
+- `npm test` passed all 10 tests. `npm run lint` and `npx tsc --noEmit` both passed. Node still emits its TypeScript module-format warning. No new iPhone testing occurred.
+- Codex inspected the editor and canvas and documented layout state, the Layout tab, geometry calls, remeasurement, and export readiness in SPEC.md. The integration remains student work.

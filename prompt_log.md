@@ -853,3 +853,252 @@ Update SPEC.md, REVIEW\.md, and prompt_log.md, including this prompt verbatim. R
 - The student requested additive theme and sticker work, per-copy decoration controls, and reserved the 2×2 layout. The working tree already contained Codex's previous theme-thumbnail and sticker-pack implementation. That work was retained.
 - OpenAI Codex (GPT-6 model family, exact variant unavailable) researched Expo SDK 58 gesture and capture support, selected normalized preset placement in place of freeform transforms, authored new offline PNG art and theme metadata, and implemented the three editor tabs and per-copy inspector. The photo geometry from the student and ChatGPT collaboration remains in use. No new student-authored code was supplied in this turn.
 - Codex added one automated test for normalized sticker placement and checked the artwork contact sheet. Lint, typecheck, all five automated tests, and iOS bundling passed locally. No physical-device testing results were supplied.
+
+## November 29, 2026 - Milestone 5 audit and student collage guide
+
+### Verbatim user prompt
+
+```text
+I approve the expanded theme and sticker system. I am satisfied with using preset sticker positions instead of freeform dragging.
+
+
+
+For now, I do not want to add more themes or stickers. Fifteen themes and twenty-six illustrated stickers provide enough variety.
+
+
+
+Please audit the remaining Milestone 5 requirements and identify which are implemented and which are still pending, particularly:
+
+- Selectable countdown durations.
+- Pose packs.
+- Improved Home screen and branding.
+- Memories scrapbook styling.
+- Custom app icon and splash screen configuration.
+- Small-screen usability and navigation.
+- Unsaved session confirmation.
+
+Also, prepare a step-by-step guide for me to personally implement the 2×2 photo collage layout using the existing strip geometry, editor state, and export canvas.
+
+
+
+Provide the exact file names, existing interfaces, mathematical requirements, and expected test cases. Do not implement the final 2×2 layout for me.
+
+
+
+Preserve all existing functionality and avoid unnecessary redesigns.
+
+
+
+Update SPEC.md, REVIEW\.md, and prompt_log.md accordingly.
+```
+
+### Work recorded
+
+- The student approved 15 themes, 26 stickers, and preset positioning. The 2×2 geometry and layout selection remain reserved for the student. No new device test outcomes or student-written code were supplied for this audit.
+- OpenAI Codex (GPT-6 model family, exact variant unavailable) audited the current code, documented implemented and pending requirements, and wrote the student guide for extending the existing geometry and export contracts. Codex did not implement collage code.
+- The original four-cut geometry remains from the student and ChatGPT collaboration. This turn changed only documentation. Lint, typecheck, and the five existing tests passed locally.
+
+## November 29, 2026 - Milestone 5 booth and interface polish
+
+### Verbatim user prompt
+
+```text
+I approve the Milestone 5 audit and the proposed 2×2 layout implementation guide.
+
+
+
+Please proceed with completing the remaining Milestone 5 requirements.
+
+### Booth settings
+
+- Add selectable countdown durations of 3, 5, and 10 seconds.
+- Add Besties, Couples, Silly, Cute, and Random pose packs.
+- Make pose suggestions creative, fun, and natural rather than repetitive.
+- Present these settings in an attractive, intuitive interface before entering the booth.
+- Preserve the existing capture sequencing and cancellation safeguards.
+
+### Home screen and branding
+
+- Create a distinctive Four Ever wordmark.
+- Add aesthetically pleasing sample photo strips that showcase the existing decorative themes.
+- Make the Home screen feel like the entrance to a cute Korean photo booth.
+- Use playful typography, illustrated details, and thoughtful spacing.
+- Create a recognizable custom app icon and splash screen.
+- Avoid generic card-heavy designs and excessive text.
+
+### Unsaved-session protection
+
+- Add confirmation dialogs before discarding unsaved photos or customized strips.
+- Cover Retake session, Start over, Back, and relevant navigation actions.
+- Avoid unnecessary confirmations after a memory has already been saved.
+
+### Usability
+
+- Review the editor on smaller screen sizes.
+- Ensure all customization controls are easily accessible.
+- Improve keyboard handling, scrolling, safe areas, and navigation where necessary.
+- Check long captions in the Memories gallery.
+- Preserve the existing 15 themes and 26 illustrated stickers.
+
+### My personal coding contribution
+
+Keep the 2×2 collage geometry, layout selection, and related integration reserved for me.
+
+
+
+I will implement these using your existing guide. Do not implement them on my behalf.
+
+### Scope
+
+Do not add more themes, stickers, filters, or unrelated features for now. I want to focus on completing and polishing the existing application.
+
+
+
+Preserve Expo Go compatibility, SQLite persistence, camera functionality, and preview/export fidelity.
+
+
+
+Run lint, typecheck, all automated tests, and iOS bundling.
+
+
+
+Update SPEC.md, REVIEW\.md, and prompt_log.md, including this prompt verbatim. Provide iPhone testing instructions and clearly identify anything that requires a native build to verify.
+
+
+
+Do not proceed to final submission preparation until I have tested these changes and completed my personal coding contribution.
+```
+
+### ImageGen prompt for Home samples
+
+```text
+Create a single square photographic contact sheet, full bleed in an exact 2 by 2 grid of equal square photographs, no lines, borders, gutters, text, lettering, graphics or watermark. It will be sliced into four small landscape crops for a Korean-style four-cut photo booth app. The same two fictional adult best friends with dark hair and coordinated cream and dusky pink casual outfits in all four photos, waist-up or chest-up, both people centered in each individual square with plenty of headroom, against the same matte dusty-rose studio backdrop. Four distinct, relaxed poses: upper left both laughing, upper right one finger heart each, lower left mock-serious side-eye, lower right matching little waves. Authentic flash photo booth, flattering direct light, slight analog film grain, lively youthful editorial mood, realistic natural faces. Keep both faces within the central two-thirds of each square.
+```
+
+### Work recorded
+
+- The student approved the audit and the proposed implementation guide, set the scope for the polish pass, and reserved the 2×2 photo layout and integration. No new student-authored code was supplied during this pass. The student and ChatGPT's existing geometry and preset work remains in use.
+- OpenAI Codex (GPT-6 model family, exact variant unavailable) implemented the setup ticket, timer and pose-pack options, launch and Home redesign, discard protection, and compact editor and caption adjustments. Codex extended the automated capture test and researched SDK 58 Router removal prevention.
+- OpenAI built-in ImageGen (exact model variant unavailable) created the fictional photo contact sheet. Codex cropped and composed it into the two Home samples in `assets/branding/` and drew the icon and splash artwork offline using Python/Pillow. The app gained no runtime dependencies.
+- Typecheck caught a StyleSheet property removed from the installed React Native types and Codex switched to the supported property. Final lint, typecheck, five tests, public app config inspection, and iOS bundling passed. iPhone verification and the student's 2×2 layout are pending.
+
+## November 29, 2026 - Student 2×2 geometry review
+
+### Verbatim user prompt
+
+```text
+I have implemented support for both vertical and 2×2 collage layouts in src/features/strip-layout.ts.
+
+
+
+Please review and test my implementation while preserving my existing code as much as possible.
+
+### Geometry verification
+
+Check that:
+
+- The original vertical layout still works correctly.
+- The collage layout produces four equally sized photo rectangles in reading order.
+- Horizontal and vertical gaps are consistent.
+- All photos remain within the canvas boundaries.
+- The footer position and total height are calculated correctly.
+- Existing calls remain backward compatible because the default layout is vertical.
+- Invalid dimensions are handled appropriately.
+
+### Automated tests
+
+Extend tests/strip-layout.test.mjs to cover:
+
+- The existing vertical layout.
+- The 2×2 collage layout.
+- Fractional canvas widths.
+- Classic Film's 16-point inset.
+- Invalid or insufficient available width.
+- Correct footer positioning.
+
+For the following test case:
+
+
+
+getStripLayout(191, 11, 7, 1.5, 60, 'collage')
+
+
+
+The expected result is:
+
+- Photo dimensions: 81 × 54
+- Photo positions: (11, 11), (99, 11), (11, 72), (99, 72)
+- footerY: 126
+- Total height: 197
+
+Run npm test, npm run lint, and npx tsc --noEmit.
+
+
+
+If you find any issues in my geometry implementation, explain them and suggest corrections before modifying my code.
+
+
+
+Do not implement the layout selection controls or canvas integration yet. I want to personally complete those next.
+
+
+
+Update SPEC.md, REVIEW\.md, and prompt_log.md, including this prompt verbatim. Accurately document my implementation, ChatGPT's guidance, and Codex's testing assistance separately.
+
+
+
+Report the actual test results and any remaining issues.
+```
+
+### Work recorded
+
+- **Student implementation**. The student wrote the visible two-mode geometry in `src/features/strip-layout.ts` and asked Codex to review it. The student retained ownership of layout selection and canvas integration.
+- **ChatGPT guidance**. The earlier vertical geometry was developed with ChatGPT. The current prompt refers to ChatGPT guidance, but the separate conversation, exact prompts, and model were unavailable in this workspace. The earlier in-workspace collage design guide was written by Codex and is recorded separately above.
+- **Codex testing assistance**. OpenAI Codex (GPT-6 model family, exact variant unavailable) extended the layout tests, added the npm test command, and probed out-of-contract dimensions. Codex left the student's geometry unchanged and documented validation recommendations. Eight tests and lint passed. Typecheck passed on rerun after restoring a missing declaration from the cached TypeScript 6.0.3 package.
+
+## November 29, 2026 - Geometry validation and integration guidance
+
+### Verbatim user prompt
+
+```text
+I updated the input validation in my getStripLayout function to reject non-finite dimensions, negative padding, negative gaps, negative footer height, insufficient width, and non-positive aspect ratios.
+
+
+
+Please review this change and add appropriate tests for these invalid inputs.
+
+
+
+Run npm test, npm run lint, and npx tsc --noEmit.
+
+
+
+Next, inspect the current strip-editor.tsx and strip-canvas.tsx and provide a step-by-step guide for me to integrate my 2×2 layout.
+
+
+
+Please identify:
+
+- Where to import LayoutMode.
+- Where to create the selected layout state.
+- Where to add the Classic Strip and 2×2 Collage selection controls.
+- How to pass the selected layout into StripCanvas.
+- How to connect the layout to getStripLayout.
+- Any necessary adjustments to sticker positioning, footer sizing, and export dimensions.
+
+I want to retain the selected layout when tapping Keep decorating and ensure the exported PNG matches the preview.
+
+
+
+Do not implement the integration for me yet. I want to make these changes myself as part of my personal coding contribution.
+
+
+
+Preserve all existing functionality and update SPEC.md, REVIEW\.md, and prompt_log.md. Accurately document my contributions and AI assistance separately.
+```
+
+### Work recorded
+
+- **Student implementation**. The student added the input validation to the two-mode geometry. The student retains the editor controls and canvas integration.
+- **Earlier ChatGPT assistance**. ChatGPT helped with the original geometry and preset work as recorded above. No new separate ChatGPT conversation or generated code was supplied for this follow-up.
+- **Codex assistance**. OpenAI Codex (GPT-6 model family, exact variant unavailable) reviewed the student validation, added the invalid-input and valid-zero tests, and documented integration points and risks. Codex made no application code changes in this turn. All 10 tests, lint, and typecheck passed.

@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState, type ElementRef } from 'react';
-import { Image, Linking, Platform, Pressable, StyleSheet, Switch, Text, TextInput, View } from 'react-native';
+import { Image, Linking, Platform, Pressable, StyleSheet, Switch, Text, TextInput, useWindowDimensions, View } from 'react-native';
 import { captureRef, releaseCapture } from 'react-native-view-shot';
 
+import { useDiscardSession } from '@/features/booth/use-discard-session';
 import { BoothButton, boothColors } from '@/features/booth/ui';
 import { saveMemory } from '@/features/memories/store';
 import { saveStripToPhotos, shareStripImage } from '@/features/memories/strip-export';
@@ -19,6 +20,8 @@ type Props = {
 };
 
 export default function StripEditor({ photos, onReset }: Props) {
+  const viewport = useWindowDimensions();
+  const stackControls = viewport.width < 365 || viewport.fontScale >= 1.3;
   const strip = useRef<ElementRef<typeof View>>(null);
   const captureUri = useRef<string | null>(null);
   const mounted = useRef(false);
@@ -45,6 +48,10 @@ export default function StripEditor({ photos, onReset }: Props) {
   const [savedToMemories, setSavedToMemories] = useState(false);
   const [message, setMessage] = useState('');
   const [showSettings, setShowSettings] = useState(false);
+  const [lastSavedDesign, setLastSavedDesign] = useState<string>();
+  const designKey = JSON.stringify([selectedPreset.name, details]);
+  useDiscardSession(designKey !== lastSavedDesign, busy);
+
   const decorationKey = selectedPreset.decoration;
   const requiredDecorations = [`${decorationKey}:mark`, ...details.stickers.map(({ id }) => `sticker-${id}`)];
   if (appearance.decoration.pattern) requiredDecorations.push(`${decorationKey}:pattern`);
@@ -151,6 +158,7 @@ export default function StripEditor({ photos, onReset }: Props) {
         return;
       }
       setSaved(true);
+      setLastSavedDesign(designKey);
       setMessage('Saved to Photos.');
     }, 'Could not save to Photos. Your strip is still available to share.');
   }
@@ -161,6 +169,7 @@ export default function StripEditor({ photos, onReset }: Props) {
       await saveMemory(output, details.caption.trim(), selectedPreset.name);
       if (!mounted.current) return;
       setSavedToMemories(true);
+      setLastSavedDesign(designKey);
       setMessage('Saved to Memories.');
     }, 'Could not save to Memories. Your strip is still available to export.');
   }
@@ -218,9 +227,9 @@ export default function StripEditor({ photos, onReset }: Props) {
               onAddSticker={addSticker}
             />
           )}
-          <View style={[styles.workbench, tab === 'Themes' && styles.centered]}>
+          <View style={[styles.workbench, tab === 'Themes' && styles.centered, stackControls && styles.stacked]}>
             <View
-              style={styles.stripColumn}
+              style={[styles.stripColumn, stackControls && styles.stackedPreview]}
               onLayout={({ nativeEvent: { layout: { width, height } } }) => setStripSize({ width, height })}>
               <StripCanvas
                 photos={photos}
@@ -238,7 +247,7 @@ export default function StripEditor({ photos, onReset }: Props) {
               />
             </View>
             {tab === 'Stickers' && (
-              <View style={styles.controls}>
+              <View style={[styles.controls, stackControls && styles.stackedControls]}>
                 <StickerInspector
                   stickers={details.stickers}
                   active={activeSticker}
@@ -250,7 +259,7 @@ export default function StripEditor({ photos, onReset }: Props) {
               </View>
             )}
             {tab === 'Text' && (
-              <View style={styles.controls}>
+              <View style={[styles.controls, stackControls && styles.stackedControls]}>
                 <Text style={styles.heading}>Caption</Text>
                 <TextInput
                   accessibilityLabel="Caption"
@@ -300,6 +309,9 @@ export default function StripEditor({ photos, onReset }: Props) {
 const styles = StyleSheet.create({
   workbench: { flexDirection: 'row', alignItems: 'flex-start', gap: 12 },
   centered: { justifyContent: 'center' },
+  stacked: { flexDirection: 'column', alignItems: 'center' },
+  stackedPreview: { width: '54%', maxWidth: 235 },
+  stackedControls: { flex: 0, width: '100%' },
   stripColumn: { width: '56%', borderRadius: 4, boxShadow: '0 3px 10px #522b3526' },
   controls: { flex: 1, minWidth: 0, gap: 8, padding: 7, borderRadius: 14, backgroundColor: boothColors.pink },
   tabRow: { flexDirection: 'row', gap: 6 },

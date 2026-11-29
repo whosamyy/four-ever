@@ -10,21 +10,26 @@ export const boothColors = {
   ink: '#522b35',
 };
 
-export function BoothPage({ title, subtitle, children }: {
-  title: string;
+export function BoothPage({ title, subtitle, adjustForKeyboard = false, children }: {
+  title?: string;
+  adjustForKeyboard?: boolean;
   subtitle?: string;
   children: ReactNode;
 }) {
   return (
     <SafeAreaView style={styles.screen}>
-      <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={styles.scroll}>
+      <ScrollView
+        automaticallyAdjustKeyboardInsets={adjustForKeyboard}
+        keyboardDismissMode={adjustForKeyboard ? 'on-drag' : 'none'}
+        keyboardShouldPersistTaps="handled"
+        contentContainerStyle={styles.scroll}>
         <View style={styles.content}>
           {router.canGoBack() && (
             <Pressable accessibilityRole="button" hitSlop={8} onPress={() => router.back()} style={styles.back}>
               <Text style={styles.backText}>‹ Back</Text>
             </Pressable>
           )}
-          <Text accessibilityRole="header" style={styles.title}>{title}</Text>
+          {title && <Text accessibilityRole="header" style={styles.title}>{title}</Text>}
           {subtitle && <Text style={styles.subtitle}>{subtitle}</Text>}
           {children}
         </View>
@@ -58,7 +63,7 @@ const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: boothColors.cream },
   scroll: { padding: 20, paddingBottom: 56, alignItems: 'center' },
   content: { width: '100%', maxWidth: 420, gap: 12 },
-  back: { alignSelf: 'flex-start', paddingVertical: 8 },
+  back: { alignSelf: 'flex-start', minHeight: 44, justifyContent: 'center' },
   backText: { color: boothColors.cherry, fontSize: 17, fontWeight: '600' },
   title: { color: boothColors.cherry, fontFamily: 'Georgia', fontSize: 42, fontWeight: '700' },
   subtitle: { color: boothColors.ink, fontSize: 16, marginBottom: 4 },

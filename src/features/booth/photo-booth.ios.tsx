@@ -1,6 +1,7 @@
 import { CameraView, useCameraPermissions, type CameraType } from 'expo-camera';
 import { router, useFocusEffect } from 'expo-router';
 import { useCallback, useRef, useState } from 'react';
+import { useReducedMotion } from 'react-native-reanimated';
 import { Animated, AppState, Linking, StyleSheet, Text, View } from 'react-native';
 
 import { captureSession, PHOTO_COUNT } from './capture-session';
@@ -9,9 +10,11 @@ import { BoothButton, BoothPage, boothColors } from './ui';
 
 export default function PhotoBooth() {
   const [permission, requestPermission, refreshPermission] = useCameraPermissions();
-  const { setPhotos } = useBoothSession();
+  const reduceMotion = useReducedMotion();
+  const { settings, setPhotos } = useBoothSession();
   const camera = useRef<CameraView>(null);
   const operation = useRef<AbortController | null>(null);
+  const [tickScale] = useState(() => new Animated.Value(1));
   const [flash] = useState(() => new Animated.Value(0));
   const [facing, setFacing] = useState<CameraType>('front');
   const [cameraActive, setCameraActive] = useState(false);
@@ -29,11 +32,12 @@ export default function PhotoBooth() {
     current.abort();
     flash.stopAnimation();
     flash.setValue(0);
+    tickScale.stopAnimation();
     setRunning(false);
     setCountdown(null);
     setCaptured(0);
     if (notice) setMessage(notice);
-  }, [flash]);
+  }, [flash, tickScale]);
 
   useFocusEffect(
     useCallback(() => {
@@ -68,6 +72,7 @@ export default function PhotoBooth() {
 
     const controller = new AbortController();
     operation.current = controller;
+    setPhotos([]);
     setRunning(true);
     setSessionBusy(true);
     setCaptured(0);
@@ -75,6 +80,7 @@ export default function PhotoBooth() {
     try {
       const photos = await captureSession({
         signal: controller.signal,
+        settings,
         async takePhoto() {
           const photo = await activeCamera.takePictureAsync({ quality: 0.7 });
           if (!photo?.uri) throw new Error('Camera returned no image');
@@ -83,12 +89,18 @@ export default function PhotoBooth() {
         onTick(seconds, suggestion) {
           setPose(suggestion);
           setCountdown(seconds);
+          if (!reduceMotion) {
+            tickScale.setValue(0.86);
+            Animated.timing(tickScale, { toValue: 1, duration: 185, useNativeDriver: true }).start();
+          }
         },
         onTakingPhoto: () => setCountdown(null),
         onCaptured(count) {
           setCaptured(count);
-          flash.setValue(0.85);
-          Animated.timing(flash, { toValue: 0, duration: 160, useNativeDriver: true }).start();
+          if (!reduceMotion) {
+            flash.setValue(0.65);
+            Animated.timing(flash, { toValue: 0, duration: 160, useNativeDriver: true }).start();
+          }
         },
       });
       if (photos && !controller.signal.aborted && AppState.currentState === 'active') {
@@ -119,7 +131,7 @@ export default function PhotoBooth() {
   }
 
   return (
-    <BoothPage title="Photo booth" subtitle="Four shots. Three seconds to pose.">
+    <BoothPage title="Photo booth" subtitle={`${settings.seconds} seconds per shot · ${settings.posePack}`}>
       <View style={styles.frame}>
         <View style={styles.camera}>
           {permission?.granted && cameraActive && (
@@ -138,9 +150,9 @@ export default function PhotoBooth() {
           )}
           <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFill, styles.flash, { opacity: flash }]} />
           {countdown !== null && (
-            <View pointerEvents="none" style={styles.countdownBadge}>
+            <Animated.View pointerEvents="none" style={[styles.countdownBadge, { transform: [{ scale: tickScale }] }]}>
               <Text style={styles.countdown}>{countdown}</Text>
-            </View>
+            </Animated.View>
           )}
         </View>
         <View style={styles.progress} accessible accessibilityLabel={`${captured} of ${PHOTO_COUNT} photos taken`}>

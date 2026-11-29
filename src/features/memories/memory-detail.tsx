@@ -99,6 +99,7 @@ export default function MemoryDetailScreen() {
         </>
       ) : (
         <>
+          {!!detail.memory.caption && <Text style={styles.caption}>{detail.memory.caption}</Text>}
           {uri ? (
             <>
               <Image
@@ -153,5 +154,6 @@ export default function MemoryDetailScreen() {
 
 const styles = StyleSheet.create({
   strip: { alignSelf: 'center', width: '67%' },
+  caption: { color: boothColors.cherry, fontFamily: 'Georgia', fontSize: 21, textAlign: 'center' },
   note: { color: boothColors.ink, textAlign: 'center' },
 });
