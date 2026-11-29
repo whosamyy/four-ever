@@ -1419,3 +1419,28 @@ Do not submit anything on my behalf. Report all changes, actual verification res
 - **Earlier ChatGPT assistance.** The original geometry and preset guidance is described above. Separate ChatGPT prompts and exact model information were unavailable in the workspace.
 - **Codex assistance.** OpenAI Codex (GPT-6 model family, exact variant unavailable) reviewed the runtime paths, checked tracked files and history for common credential patterns, removed Expo starter content, refined native permission configuration, and added GitHub Actions CI. The clean copy initially failed on a missing CSS module declaration. Codex added the scoped declaration and reran the checks. The committed lockfile and student geometry stayed intact. `npm ci`, lint, typecheck, all 13 tests, native config introspection, and iOS bundling passed locally. GitHub Actions is pending the student's push.
 - **Course audit.** Codex checked the official requirements. The form hyperlink was a placeholder returning 404. The official course channel is needed for a working link. Codex recorded verification gaps and prepared checklists without authoring README prose or any reflection.
+
+## November 29, 2026 - Blank reflection worksheet
+
+### Verbatim user prompt
+
+```text
+Please create a REFLECTION.md file in the root directory of Four Ever.
+
+
+
+Refer to the official Project 3 requirements:\
+[https://www.cs.cmu.edu/\~113/project3.html](https://www.cs.cmu.edu/~113/project3.html)
+
+- Include the exact required reflection questions and section headings from the assignment.
+- Include any required word counts or formatting instructions.
+- Leave blank spaces underneath each question for me to write my own answers.
+- Use clean Markdown formatting.
+- Do not generate, suggest, or draft any reflection answers, since the course requires the reflection to be written independently without AI assistance.
+- Do not invent additional reflection requirements.
+- Record this prompt verbatim in prompt_log.md.
+
+Do not modify any application code or unrelated files.
+```
+
+Codex checked the official assignment and created a blank worksheet with six answer spaces, the overall word-count guidance, and a link to the exact questions. All reflection answers remain for the student to write independently.
