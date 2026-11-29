@@ -1,15 +1,22 @@
 import { Fragment, type ComponentProps } from 'react';
 import { Image, StyleSheet, Text, View } from 'react-native';
 
-import { getStripLayout } from '@/features/strip-layout';
+import { getStripLayout, type LayoutMode } from '@/features/strip-layout';
 
-import { getStickerFrame, stickerSizes } from './sticker-placement';
+import { getStickerFrame, stickerRotationScale, stickerSizes } from './sticker-placement';
 import { stickerArtwork, type StripAppearance, type StripDetails } from './strip-design';
+
+const footerMargin = 11;
+const footerPadding = 4;
+const footerBorder = 1;
 
 type Props = {
   photos: string[];
   width: number;
   height: number;
+  layoutMode: LayoutMode;
+  measurementKey: string;
+  onMeasure: (width: number, height: number) => void;
   details: StripDetails;
   appearance: StripAppearance;
   dateLabel: string;
@@ -22,7 +29,7 @@ type Props = {
 };
 
 export default function StripCanvas({
-  photos, width, height, details, appearance, dateLabel, captureTarget, onPhotoLoad, onPhotoError,
+  photos, width, height, layoutMode, measurementKey, onMeasure, details, appearance, dateLabel, captureTarget, onPhotoLoad, onPhotoError,
   decorationKey, onDecorationLoad, onDecorationError,
 }: Props) {
   const { frameColor, inkColor, decoration } = appearance;
@@ -31,8 +38,12 @@ export default function StripCanvas({
     dateStamp, dateFill, photoRadius, filmRail, cornerMark,
   } = decoration;
   const inset = filmRail ? 16 : 11;
-  const layout = width > inset * 2 ? getStripLayout(width, inset, 7, 3 / 2) : null;
+  const gap = 7;
+  const collage = layoutMode === 'collage';
+  const minimumWidth = 2 * inset + (collage ? gap : 0);
+  const layout = width > minimumWidth ? getStripLayout(width, inset, gap, 3 / 2, 60, layoutMode) : null;
   const caption = details.caption.trim();
+  const footerInnerWidth = Math.max(0, width - 2 * (footerMargin + footerPadding + footerBorder));
   const footerStickers = details.stickers.filter(({ position }) => position === null);
 
   return (
@@ -65,7 +76,7 @@ export default function StripCanvas({
             const uri = photos[index];
             return (
               <Fragment key={uri}>
-                {filmRail && [0.23, 0.5, 0.77].map((offset) => (
+                {filmRail && (!collage || index % 2 === 0) && [0.23, 0.5, 0.77].map((offset) => (
                   <View key={offset} pointerEvents="none" style={[styles.perforations, { top: y + height * offset }]}>
                     <View style={[styles.hole, { backgroundColor: accent }]} />
                     <View style={[styles.hole, { backgroundColor: accent }]} />
@@ -94,19 +105,19 @@ export default function StripCanvas({
         {!!footerStickers.length && (
           <View style={styles.stickers}>
             {footerStickers.map(({ id, artwork, size, tilt }) => {
-              const side = width * stickerSizes[size];
+              const rotationScale = stickerRotationScale(tilt);
+              const side = Math.min(width * stickerSizes[size], footerInnerWidth / rotationScale);
+              const footprint = side * rotationScale;
               return (
-                <Image
-                  key={id}
-                  accessible={false}
-                  source={stickerArtwork[artwork].source}
-                  style={[
-                    styles.sticker, styles.footerSticker,
-                    { width: side, height: side, transform: [{ rotate: `${tilt}deg` }] },
-                  ]}
-                  onLoad={() => onDecorationLoad(`sticker-${id}`)}
-                  onError={onDecorationError}
-                />
+                <View key={id} style={[styles.footerSticker, { width: footprint, height: footprint }]}>
+                  <Image
+                    accessible={false}
+                    source={stickerArtwork[artwork].source}
+                    style={[styles.sticker, { width: side, height: side, transform: [{ rotate: `${tilt}deg` }] }]}
+                    onLoad={() => onDecorationLoad(`sticker-${id}`)}
+                    onError={onDecorationError}
+                  />
+                </View>
               );
             })}
           </View>
@@ -137,6 +148,15 @@ export default function StripCanvas({
           />
         )}
       </View>
+      {layout && (
+        <View
+          key={measurementKey}
+          collapsable={false}
+          pointerEvents="none"
+          style={StyleSheet.absoluteFill}
+          onLayout={({ nativeEvent: { layout: measured } }) => onMeasure(measured.width, measured.height)}
+        />
+      )}
       {width > 0 && height > 0 && (
         <View style={StyleSheet.absoluteFill} pointerEvents="none" accessible={false}>
           {details.stickers.map(({ id, artwork, position, size, tilt }) => position && (
@@ -146,7 +166,7 @@ export default function StripCanvas({
               source={stickerArtwork[artwork].source}
               style={[
                 styles.sticker, styles.placedSticker,
-                getStickerFrame(width, height, position, size),
+                getStickerFrame(width, height, position, size, tilt),
                 { transform: [{ rotate: `${tilt}deg` }] },
               ]}
               onLoad={() => onDecorationLoad(`sticker-${id}`)}
@@ -172,16 +192,16 @@ const styles = StyleSheet.create({
   perforations: { position: 'absolute', left: 5, right: 5, flexDirection: 'row', justifyContent: 'space-between' },
   hole: { width: 6, height: 4, borderRadius: 1 },
   footer: {
-    alignItems: 'center', marginHorizontal: 11, marginTop: 7, marginBottom: 9,
-    paddingHorizontal: 4, paddingVertical: 4, gap: 4, borderWidth: 1,
+    alignItems: 'center', marginHorizontal: footerMargin, marginTop: 7, marginBottom: 9,
+    paddingHorizontal: footerPadding, paddingVertical: 4, gap: 4, borderWidth: footerBorder,
   },
-  footerWithCorner: { paddingBottom: 13 },
+  footerWithCorner: { paddingBottom: 19 },
   cornerArt: { position: 'absolute', width: 28, height: 21, right: 1, bottom: -5, resizeMode: 'contain' },
-  stickers: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: 2 },
+  stickers: { width: '100%', flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: 2 },
   sticker: { resizeMode: 'contain' },
-  footerSticker: { margin: 3 },
+  footerSticker: { alignItems: 'center', justifyContent: 'center' },
   placedSticker: { position: 'absolute' },
-  caption: { textAlign: 'center', fontWeight: '700' },
+  caption: { maxWidth: '100%', textAlign: 'center', fontWeight: '700' },
   italic: { fontStyle: 'italic' },
   date: { fontSize: 10, letterSpacing: 1, textAlign: 'center' },
   dateStamp: { maxWidth: '100%', paddingHorizontal: 6, paddingVertical: 2 },

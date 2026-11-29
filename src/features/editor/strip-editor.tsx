@@ -2,17 +2,21 @@ import { useEffect, useRef, useState, type ElementRef } from 'react';
 import { Image, Linking, Platform, Pressable, StyleSheet, Switch, Text, TextInput, useWindowDimensions, View } from 'react-native';
 import { captureRef, releaseCapture } from 'react-native-view-shot';
 
+import { PHOTO_COUNT } from '@/features/booth/capture-session';
 import { useDiscardSession } from '@/features/booth/use-discard-session';
 import { BoothButton, boothColors } from '@/features/booth/ui';
 import { saveMemory } from '@/features/memories/store';
 import { saveStripToPhotos, shareStripImage } from '@/features/memories/strip-export';
 import { PresetControls, presets, type Preset } from '@/features/preset-controls';
+import type { LayoutMode } from '@/features/strip-layout';
 
+import { isCanvasMeasured } from './canvas-measurement';
+import LayoutControls from './layout-controls';
 import { StickerControls, StickerInspector, type StickerPackId, type StickerUpdate } from './sticker-controls';
 import StripCanvas from './strip-canvas';
 import { decorations, type StickerId, type StripAppearance, type StripDetails } from './strip-design';
 
-const editorTabs = ['Themes', 'Stickers', 'Text'] as const;
+const editorTabs = ['Themes', 'Stickers', 'Text', 'Layout'] as const;
 
 type Props = {
   photos: string[];
@@ -31,9 +35,13 @@ export default function StripEditor({ photos, onReset }: Props) {
   const [activeStickerId, setActiveStickerId] = useState<number>();
   const activeSticker = details.stickers.find(({ id }) => id === activeStickerId);
   const [dateLabel] = useState(() => new Date().toLocaleDateString());
-  const [stripSize, setStripSize] = useState({ width: 0, height: 0 });
+  const [stripSize, setStripSize] = useState({ width: 0, height: 0, revision: -1 });
+  const [canvasRevision, setCanvasRevision] = useState(0);
+  const latestCanvasRevision = useRef(0);
+  const latestStripWidth = useRef(0);
   const [stickerPack, setStickerPack] = useState<StickerPackId>('sweet');
   const [selectedPreset, setSelectedPreset] = useState<Preset>(presets[0]);
+  const [selectedLayout, setSelectedLayout] = useState<LayoutMode>('vertical');
   const appearance: StripAppearance = {
     frameColor: selectedPreset.color,
     inkColor: selectedPreset.textColor,
@@ -42,21 +50,22 @@ export default function StripEditor({ photos, onReset }: Props) {
   const operationInFlight = useRef(false);
   const [loadedPhotos, setLoadedPhotos] = useState<string[]>([]);
   const [loadedDecorations, setLoadedDecorations] = useState<string[]>([]);
-  const [output, setOutput] = useState<string | null>(null);
+  const [output, setOutput] = useState<{ uri: string; aspectRatio: number } | null>(null);
   const [busy, setBusy] = useState(false);
   const [saved, setSaved] = useState(false);
   const [savedToMemories, setSavedToMemories] = useState(false);
   const [message, setMessage] = useState('');
   const [showSettings, setShowSettings] = useState(false);
   const [lastSavedDesign, setLastSavedDesign] = useState<string>();
-  const designKey = JSON.stringify([selectedPreset.name, details]);
+  const designKey = JSON.stringify([selectedPreset.name, selectedLayout, details]);
   useDiscardSession(designKey !== lastSavedDesign, busy);
 
   const decorationKey = selectedPreset.decoration;
   const requiredDecorations = [`${decorationKey}:mark`, ...details.stickers.map(({ id }) => `sticker-${id}`)];
   if (appearance.decoration.pattern) requiredDecorations.push(`${decorationKey}:pattern`);
   if (appearance.decoration.cornerMark) requiredDecorations.push(`${decorationKey}:corner`);
-  const readyToGenerate = stripSize.height > 0 && loadedPhotos.length === photos.length
+  const readyToGenerate = isCanvasMeasured(stripSize, canvasRevision)
+    && photos.length === PHOTO_COUNT && loadedPhotos.length === PHOTO_COUNT
     && requiredDecorations.every((key) => loadedDecorations.includes(key));
 
   useEffect(() => {
@@ -67,15 +76,44 @@ export default function StripEditor({ photos, onReset }: Props) {
     };
   }, []);
 
+  function remeasureCanvas() {
+    latestCanvasRevision.current += 1;
+    setCanvasRevision(latestCanvasRevision.current);
+  }
+
+  function selectLayout(layout: LayoutMode) {
+    if (layout === selectedLayout || operationInFlight.current) return;
+    remeasureCanvas();
+    setSelectedLayout(layout);
+    setMessage('');
+  }
+
+  function recordStripWidth(width: number) {
+    if (width === latestStripWidth.current) return;
+    latestStripWidth.current = width;
+    remeasureCanvas();
+    setStripSize((current) => ({ ...current, width, revision: -1 }));
+  }
+
+  function recordCanvasSize(width: number, height: number) {
+    // Ignore measurements queued for a previous layout or an older workbench width.
+    if (latestCanvasRevision.current !== canvasRevision || Math.abs(latestStripWidth.current - width) > 0.5) return;
+    setStripSize((current) => current.width === stripSize.width
+      ? { width: current.width, height, revision: canvasRevision }
+      : current);
+  }
+
   function selectPreset(preset: Preset) {
     if (preset === selectedPreset || operationInFlight.current) return;
     setLoadedDecorations((loaded) => loaded.filter((key) => !key.includes(':')));
+    remeasureCanvas();
     setSelectedPreset(preset);
     setMessage('');
   }
 
   function addSticker(artwork: StickerId) {
     if (operationInFlight.current) return;
+    remeasureCanvas();
     const id = ++nextStickerId.current;
     setDetails((current) => ({
       ...current,
@@ -86,6 +124,7 @@ export default function StripEditor({ photos, onReset }: Props) {
 
   function updateSticker(update: StickerUpdate) {
     if (operationInFlight.current || !activeSticker) return;
+    remeasureCanvas();
     // Moving between the footer and the overlay remounts that image.
     if (update.position !== undefined && !!update.position !== !!activeSticker.position) {
       setLoadedDecorations((loaded) => loaded.filter((key) => key !== `sticker-${activeSticker.id}`));
@@ -98,6 +137,7 @@ export default function StripEditor({ photos, onReset }: Props) {
 
   function removeSticker() {
     if (operationInFlight.current || !activeSticker) return;
+    remeasureCanvas();
     const remaining = details.stickers.filter(({ id }) => id !== activeSticker.id);
     setDetails((current) => ({ ...current, stickers: remaining }));
     setLoadedDecorations((loaded) => loaded.filter((key) => key !== `sticker-${activeSticker.id}`));
@@ -108,6 +148,7 @@ export default function StripEditor({ photos, onReset }: Props) {
     if (operationInFlight.current) return;
     if (captureUri.current) releaseCapture(captureUri.current);
     captureUri.current = null;
+    remeasureCanvas();
     setOutput(null);
     setLoadedPhotos([]);
     setLoadedDecorations([]);
@@ -135,22 +176,27 @@ export default function StripEditor({ photos, onReset }: Props) {
   }
 
   function generateStrip() {
+    const target = strip.current;
+    if (!target || !readyToGenerate || !isCanvasMeasured(stripSize, latestCanvasRevision.current)) return;
     return run(async () => {
-      if (!strip.current || !readyToGenerate) return;
-      const uri = await captureRef(strip.current, { format: 'png', result: 'tmpfile' });
+      const uri = await captureRef(target, { format: 'png', result: 'tmpfile' });
       if (!mounted.current) {
         releaseCapture(uri);
         return;
       }
+      if (!isCanvasMeasured(stripSize, latestCanvasRevision.current)) {
+        releaseCapture(uri);
+        throw new Error('Canvas layout changed during capture');
+      }
       captureUri.current = uri;
-      setOutput(uri);
+      setOutput({ uri, aspectRatio: stripSize.width / stripSize.height });
     }, 'Could not generate the strip. Try again.');
   }
 
   function saveStrip() {
     if (!output || saved) return;
     return run(async () => {
-      const result = await saveStripToPhotos(output, () => mounted.current);
+      const result = await saveStripToPhotos(output.uri, () => mounted.current);
       if (!mounted.current || result.status === 'cancelled') return;
       if (result.status === 'denied') {
         setMessage('Allow Expo Go to add photos in Settings, then try again.');
@@ -166,7 +212,7 @@ export default function StripEditor({ photos, onReset }: Props) {
   function saveToMemories() {
     if (!output || savedToMemories) return;
     return run(async () => {
-      await saveMemory(output, details.caption.trim(), selectedPreset.name);
+      await saveMemory(output.uri, details.caption.trim(), selectedPreset.name);
       if (!mounted.current) return;
       setSavedToMemories(true);
       setLastSavedDesign(designKey);
@@ -177,7 +223,7 @@ export default function StripEditor({ photos, onReset }: Props) {
   function shareStrip() {
     if (!output) return;
     return run(async () => {
-      const available = await shareStripImage(output, () => mounted.current);
+      const available = await shareStripImage(output.uri, () => mounted.current);
       if (mounted.current && !available) setMessage('The share sheet is unavailable on this device.');
     }, 'Could not open the share sheet. Try again.');
   }
@@ -188,9 +234,9 @@ export default function StripEditor({ photos, onReset }: Props) {
         <>
           <Image
             accessibilityLabel="Generated four-photo strip"
-            source={{ uri: output }}
+            source={{ uri: output.uri }}
             resizeMode="contain"
-            style={[styles.exportPreview, { aspectRatio: stripSize.width / stripSize.height }]}
+            style={[styles.exportPreview, { aspectRatio: output.aspectRatio }]}
           />
           {Platform.OS !== 'web' && (
             <BoothButton
@@ -227,14 +273,20 @@ export default function StripEditor({ photos, onReset }: Props) {
               onAddSticker={addSticker}
             />
           )}
-          <View style={[styles.workbench, tab === 'Themes' && styles.centered, stackControls && styles.stacked]}>
+          {tab === 'Layout' && <LayoutControls selected={selectedLayout} disabled={busy} onSelect={selectLayout} />}
+          <View style={[styles.workbench, (tab === 'Themes' || tab === 'Layout') && styles.centered, stackControls && styles.stacked]}>
             <View
               style={[styles.stripColumn, stackControls && styles.stackedPreview]}
-              onLayout={({ nativeEvent: { layout: { width, height } } }) => setStripSize({ width, height })}>
+              onLayout={({ nativeEvent: { layout: { width } } }) => {
+                recordStripWidth(width);
+              }}>
               <StripCanvas
                 photos={photos}
                 width={stripSize.width}
                 height={stripSize.height}
+                layoutMode={selectedLayout}
+                measurementKey={`${canvasRevision}:${stripSize.width}`}
+                onMeasure={recordCanvasSize}
                 details={details}
                 dateLabel={dateLabel}
                 appearance={appearance}
@@ -269,7 +321,11 @@ export default function StripEditor({ photos, onReset }: Props) {
                   maxLength={48}
                   multiline
                   editable={!busy}
-                  onChangeText={(caption) => setDetails((current) => ({ ...current, caption }))}
+                  onChangeText={(caption) => {
+                    if (operationInFlight.current) return;
+                    remeasureCanvas();
+                    setDetails((current) => ({ ...current, caption }));
+                  }}
                   style={styles.captionInput}
                 />
                 <View style={styles.dateControl}>
@@ -279,7 +335,11 @@ export default function StripEditor({ photos, onReset }: Props) {
                     value={details.showDate}
                     disabled={busy}
                     trackColor={{ true: boothColors.cherry }}
-                    onValueChange={(showDate) => setDetails((current) => ({ ...current, showDate }))}
+                    onValueChange={(showDate) => {
+                      if (operationInFlight.current) return;
+                      remeasureCanvas();
+                      setDetails((current) => ({ ...current, showDate }));
+                    }}
                   />
                 </View>
               </View>
@@ -317,7 +377,7 @@ const styles = StyleSheet.create({
   tabRow: { flexDirection: 'row', gap: 6 },
   tab: { flex: 1, minHeight: 44, justifyContent: 'center', borderRadius: 12, backgroundColor: boothColors.pink },
   activeTab: { backgroundColor: boothColors.cherry },
-  tabLabel: { fontWeight: '700', color: boothColors.ink, textAlign: 'center' },
+  tabLabel: { flexShrink: 1, fontWeight: '700', color: boothColors.ink, textAlign: 'center' },
   activeTabLabel: { color: '#fff' },
   heading: { color: boothColors.ink, fontWeight: '700' },
   captionInput: {

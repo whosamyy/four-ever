@@ -25,3 +25,22 @@ test('sticker slots preserve normalized centers and fit the strip at all sizes a
     }
   }
 });
+
+test('rotated stickers stay within short collage canvases without changing stored anchors', () => {
+  for (const [width, height] of [[200, 160], [235, 80]]) {
+    for (const position of stickerPositions) {
+      for (const tilt of stickerTilts) {
+        const frame = getStickerFrame(width, height, position, 'Large', tilt);
+        const x = frame.left + frame.width / 2;
+        const y = frame.top + frame.height / 2;
+        const radians = Math.abs(tilt * Math.PI / 180);
+        const extent = frame.width * (Math.cos(radians) + Math.sin(radians)) / 2;
+
+        assert.equal(frame.width, frame.height);
+        assert.ok(frame.width <= width * stickerSizes.Large);
+        assert.ok(x - extent >= -1e-9 && x + extent <= width + 1e-9);
+        assert.ok(y - extent >= -1e-9 && y + extent <= height + 1e-9);
+      }
+    }
+  }
+});

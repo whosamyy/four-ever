@@ -218,3 +218,34 @@ This was a documentation-only audit. Lint, typecheck, and all five existing test
 - The student added finite-input and nonnegative-spacing validation in `src/features/strip-layout.ts`. Codex preserved the implementation and tested all five numeric parameters with NaN and both infinities, negative spacing on each independent argument, and valid zero padding, gap, and footer height. The existing width and aspect-ratio checks still pass in both modes.
 - `npm test` passed all 10 tests. `npm run lint` and `npx tsc --noEmit` both passed. Node still emits its TypeScript module-format warning. No new iPhone testing occurred.
 - Codex inspected the editor and canvas and documented layout state, the Layout tab, geometry calls, remeasurement, and export readiness in SPEC.md. The integration remains student work.
+
+### Student geometry and editor integration
+
+- The student's `src/features/strip-layout.ts` geometry and input validation were reused without edits. The editor offers both modes, tracks layout changes as unsaved work, and retains the selection across preview generation and Keep decorating.
+- A fresh canvas measurement gates export after layout and size-affecting edits. Late measurements from earlier revisions cannot enable Generate for the current layout. The original photo and artwork readiness checks remain. Classic Film draws one pair of outer perforations per row. Rotated stickers fit the measured canvas and wrapping footer.
+- Lint, typecheck, all 11 tests, and iOS bundling passed locally. The new regression test covers large stickers across every placement and tilt on short canvases. No iPhone results have been reported for this integration.
+
+#### iPhone collage verification
+
+1. From the repository root run `npx expo start --go --tunnel`. Scan the new QR code and complete a booth session with four distinguishable shots (hold up one through four fingers).
+2. Continue into the editor and open **Layout**. Check **Classic Strip** is selected and shows shots 1–4 vertically. Tap **2×2 Collage**. Check that 1 and 2 are on top, 3 and 4 on the bottom, with matching horizontal and vertical gaps. Toggle both options quickly and generate immediately after choosing collage. Verify the generated PNG follows the final choice and has the same proportions.
+3. In **Themes**, test all 15 presets in a collage, paying special attention to Classic Film. It should have outer perforations without duplicated holes down the center. Switch back to Classic Strip and check the original film treatment.
+4. Under **Stickers**, add a large tilted sticker at **Top left** and another at **Low right**. Add and rotate several footer stickers. Under **Text**, enter a long caption and enable the date. Verify the stickers stay inside the shorter canvas and the footer grows without clipping the caption or date.
+5. Generate and compare the PNG preview with copies saved to Photos, shared through **Save to Files**, and reopened from SQLite-backed **Memories**. Compare photo order, rotation, frame, footer, and proportions.
+6. Tap **Keep decorating** and verify the theme, layout, stickers, caption, and date are restored. After saving, change only the layout and tap Back. Verify the unsaved dialog appears and **Keep editing** preserves the draft.
+
+### Classic Strip and collage regression review
+
+- Fixed a stale-measurement window where Generate could still use the previous render's ready state immediately after a layout or width change. The handler now checks the current revision before and after the native capture. A superseded temporary PNG is released. A complete four-photo session is required.
+- Constrained caption and sticker row width and reserved space above the footer corner illustration. The student's geometry and existing frame, sticker, Photos, share, and SQLite paths remain in use.
+- Added a revision regression test and a JavaScript canvas element-tree test. The latter exercises 30 combinations (15 themes × 2 layouts) with all 26 sticker assets, a caption, and a date. It checks exactly four photos in reading order, rectangle wiring, artwork readiness callbacks, and Classic Film rail counts. It does not execute native rendering or pixel capture.
+- `npm run lint`, `npx tsc --noEmit`, `npm test` (13 passing), and iOS bundling passed locally. Node emitted its existing module-format warning. Up-to-date PNG dimensions, text wrapping, native rendering, and device Photos/sharing/SQLite behavior still require the following iPhone checks.
+
+#### Final iPhone regression checklist
+
+1. Run `npx expo start --go --tunnel`. Scan the current QR code, take four visibly numbered or distinct photos, and open the editor.
+2. Confirm Classic Strip shows shots 1–4 vertically. Select **2×2 Collage** and confirm 1–2 above 3–4 and matching gutters. Toggle Classic → Collage → Classic quickly. Attempt Generate immediately. The output must follow the last choice when the button becomes available. Repeat ending on collage.
+3. Browse the 15 themes with both layouts. Check Classic Film perforations only appear on the outer rails. Add one sticker from each pack, then try all 26 if verifying the complete pack. Place Large tilted stickers at opposite edges and add enough Large tilted footer stickers for multiple rows. Add a 48-character caption (including an unbroken word) and turn on the date. Check the narrowest workbench at the largest text setting you use. Check the full footer on a corner-art theme such as Love Letter.
+4. Generate in each layout. Compare the preview with the PNG saved to Photos and shared to Files. Verify four photos, order, rotation, all footer decorations, and image proportions. Use Photos Info to note both PNG dimensions. iOS captures the measured canvas at the device's native scale, so the pixel values depend on the phone and preview width.
+5. Tap **Keep decorating** and confirm the layout, theme, caption, date, and sticker copies remain. Save the design to Memories, go back to editing, change only the layout, and tap Back. Confirm the discard dialog appears and **Keep editing** preserves the edit.
+6. Save both shapes to Memories, force quit Expo Go, reopen the same project, and confirm both records open and match their exported PNGs. From a reopened memory, verify Share and Save to Photos.

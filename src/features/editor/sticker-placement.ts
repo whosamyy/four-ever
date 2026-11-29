@@ -14,12 +14,23 @@ export type StickerSize = keyof typeof stickerSizes;
 export const stickerTilts = [-15, 0, 15] as const;
 export type StickerTilt = (typeof stickerTilts)[number];
 
-export function getStickerFrame(width: number, height: number, position: StickerPosition, size: StickerSize) {
-  const side = width * stickerSizes[size];
-  return {
-    left: width * position.x - side / 2,
-    top: height * position.y - side / 2,
-    width: side,
-    height: side,
-  };
+export function stickerRotationScale(tilt: StickerTilt) {
+  const radians = Math.abs(tilt) * Math.PI / 180;
+  return Math.cos(radians) + Math.sin(radians);
+}
+
+export function getStickerFrame(
+  width: number,
+  height: number,
+  position: StickerPosition,
+  size: StickerSize,
+  tilt: StickerTilt = 0
+) {
+  const rotationScale = stickerRotationScale(tilt);
+  const side = Math.min(width * stickerSizes[size], height / rotationScale);
+  const extent = (side * rotationScale) / 2;
+  const centerX = Math.max(extent, Math.min(width - extent, width * position.x));
+  const centerY = Math.max(extent, Math.min(height - extent, height * position.y));
+
+  return { left: centerX - side / 2, top: centerY - side / 2, width: side, height: side };
 }

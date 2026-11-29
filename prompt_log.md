@@ -1102,3 +1102,132 @@ Preserve all existing functionality and update SPEC.md, REVIEW\.md, and prompt_l
 - **Student implementation**. The student added the input validation to the two-mode geometry. The student retains the editor controls and canvas integration.
 - **Earlier ChatGPT assistance**. ChatGPT helped with the original geometry and preset work as recorded above. No new separate ChatGPT conversation or generated code was supplied for this follow-up.
 - **Codex assistance**. OpenAI Codex (GPT-6 model family, exact variant unavailable) reviewed the student validation, added the invalid-input and valid-zero tests, and documented integration points and risks. Codex made no application code changes in this turn. All 10 tests, lint, and typecheck passed.
+
+## November 29, 2026 - Integrate student collage geometry
+
+### Verbatim user prompt
+
+```text
+I approve the proposed 2×2 layout integration plan.
+
+
+
+I have completed the getStripLayout geometry implementation and input validation in src/features/strip-layout.ts. All 10 automated tests currently pass.
+
+
+
+Please integrate my existing geometry function into the editor without rewriting it.
+
+### Editor integration
+
+In strip-editor.tsx:
+
+- Import the LayoutMode type.
+- Add selectedLayout state, defaulting to 'vertical'.
+- Include selectedLayout in designKey for unsaved-change detection.
+- Preserve the selected layout when tapping Keep decorating.
+- Add a Layout tab alongside Themes, Stickers, and Text.
+- Provide two selectable options: Classic Strip and 2×2 Collage.
+- Create attractive miniature visual previews of both layouts instead of using plain text buttons.
+- Clearly indicate which layout is selected.
+- Disable layout changes while an export operation is in progress.
+- Pass selectedLayout into StripCanvas.
+
+### Canvas integration
+
+In strip-canvas.tsx:
+
+- Accept layoutMode as a prop.
+- Pass the selected layout as the sixth argument to my existing getStripLayout function.
+- Preserve the current geometry function and its return contract.
+- Adjust the minimum width guard for the collage layout.
+- Render photos in reading order using the calculated rectangles.
+- Use layout.footerY to position the footer.
+- Allow the footer to grow dynamically based on captions, dates, and stickers.
+- Adjust decorative frame details for both layouts, especially Classic Film perforations.
+- Ensure all 15 existing themes work with both layouts.
+
+### Sticker compatibility
+
+- Preserve all 26 illustrated stickers.
+- Ensure sticker positioning, sizing, and rotation work with both canvas shapes.
+- Use the actual measured canvas dimensions for sticker placement.
+- Prevent large or rotated stickers from extending outside the collage.
+
+### Export compatibility
+
+- Preserve the existing image-loading safeguards and capture ref.
+- Wait for updated canvas measurements after switching layouts before enabling Generate.
+- Ensure the generated PNG matches the live preview.
+- Preserve saving to Photos, sharing, and SQLite Memories functionality.
+- Ensure Keep decorating restores the layout and all other customization choices.
+
+Maintain Expo Go compatibility and avoid unnecessary dependencies.
+
+
+
+Run lint, typecheck, all automated tests, and iOS bundling.
+
+
+
+Update SPEC.md, REVIEW\.md, and prompt_log.md, including this prompt verbatim. Clearly distinguish my geometry implementation and validation work, ChatGPT's guidance, and Codex's integration.
+
+
+
+Provide detailed iPhone testing instructions and do not proceed to further milestones yet.
+```
+
+### Work recorded
+
+- **Student implementation**. The student implemented the two-mode geometry and numeric input validation in `src/features/strip-layout.ts`, verified by the previous test work. That source file was unchanged in this integration.
+- **ChatGPT guidance**. Earlier off-workspace ChatGPT assistance on the original geometry and preset concepts is credited above. No new off-workspace prompts or outputs were supplied with this request.
+- **Codex integration**. OpenAI Codex (GPT-6 model family, exact variant unavailable) wired the student's geometry into the editor, created the Layout tab and preview controls, integrated measured-canvas export gating, adapted film perforations, constrained rotated stickers, and added a placement regression test. Lint, typecheck, 11 tests, and iOS bundling passed locally. No physical device checks were run for these changes.
+
+## November 29, 2026 - Layout regression review
+
+### Verbatim user prompt
+
+```text
+Please conduct a focused code review and regression test of the newly integrated Classic Strip and 2×2 Collage layouts.
+
+
+
+Check the following:
+
+- Both layouts render exactly four photos in the correct order.
+- All 15 decorative themes work with both layouts.
+- All 26 illustrated stickers remain compatible.
+- Sticker positions, sizes, and rotations stay within canvas boundaries.
+- Long captions, date stamps, and multiple footer stickers do not cause clipping.
+- Rapidly switching between layouts does not produce stale measurements or incorrect exports.
+- Generating immediately after switching layouts either waits for the correct measurement or is temporarily disabled.
+- The generated PNG uses the correct dimensions and matches the live preview.
+- Keep decorating preserves layout selection and all customization choices.
+- Changing only the layout triggers unsaved-change detection.
+- Saving, sharing, and SQLite persistence continue to work.
+- Existing vertical layout behavior remains unchanged.
+
+Fix any actual issues found, but avoid unnecessary refactoring or visual redesign.
+
+
+
+Preserve my getStripLayout implementation unless you identify a genuine mathematical or technical bug.
+
+
+
+Add meaningful regression tests where appropriate. Run lint, typecheck, the complete automated test suite, and iOS bundling.
+
+
+
+Update SPEC.md, REVIEW\.md, and prompt_log.md with actual results and remaining limitations.
+
+
+
+Provide a final physical iPhone testing checklist. Do not claim device tests have passed until I confirm them.
+```
+
+### Work recorded
+
+- The student requested regression review of both layouts. The student's existing geometry and validation remained unchanged. Earlier ChatGPT assistance is recorded under the original geometry work. No new student code or separate ChatGPT output was supplied for this pass.
+- OpenAI Codex (GPT-6 model family, exact variant unavailable) traced layout measurement and export, closed the stale-ready window, added footer clearance, and wrote regressions for layout revisions and the canvas element tree across every theme and sticker. The existing draft, save, and sharing paths were reviewed in source.
+- Lint, typecheck, 13 automated tests, and the iOS bundle passed. These checks did not run native UI or storage on a phone. The iPhone checklist is in REVIEW.md.

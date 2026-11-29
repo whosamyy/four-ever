@@ -173,3 +173,15 @@ The student's validation now rejects non-finite values in all five numeric argum
 5. Keep positioned stickers tied to the measured outer canvas width and height through `getStickerFrame`. Footer stickers should still wrap normally. Check the largest tilted sticker at the highest and lowest anchors with the shortest possible collage. If an edge clips, constrain the rendered center by the rotated sticker's half extent. Keep the stored normalized position and adjustments shared by preview and export.
 6. Keep the existing canvas ref and PNG path. Treat measurement as pending after switching layouts and allow Generate once the current layout has reported its outer dimensions and the existing photo/artwork checks pass. Keep the last usable measured width while waiting for the new height. Use the width and height from the generated layout for the output preview's aspect ratio. The photo URIs remain the same, so keep the existing readiness state unless you intentionally remount the images. In that case, clear the corresponding load flags. No SQLite change is needed.
 7. On iPhone, use four visibly ordered shots. Switch layouts, add a long caption and date, and try a large tilted sticker under a Classic Film frame. Generate immediately after switching and compare the live preview with the PNG. Tap **Keep decorating** and confirm the selection remains. After saving, change only the layout and verify Back protects the updated draft.
+
+### Integrated 2×2 collage
+
+The **Layout** tab offers miniature previews of **Classic Strip** and **2×2 Collage**. A new editor draft defaults to Classic Strip. The layout choice is part of the saved-design comparison and is retained by **Keep decorating**. Layout selection is disabled while an export action runs.
+
+The canvas passes the chosen mode to the student's existing geometry and keeps its reading-order rectangles, theme-dependent insets, and `footerY`. Classic Film draws one outer perforation pair per row. The footer grows with its contents. Sticker positions use the measured outer canvas. Rendering constrains rotated edge stickers within the canvas and reserves each footer sticker's rotated footprint while leaving the stored preferences intact.
+
+Export waits for the current canvas measurement and existing image/artwork readiness, then captures the same native view shown in the editor. The output preview uses the captured layout's measured aspect ratio. Photos, Share, and SQLite Memories still use the same flattened PNG.
+
+### Collage regression safeguards
+
+Generate requires four loaded photos, loaded selected artwork, and a valid measurement for the current canvas revision. Edit and width events advance that revision immediately. The Generate handler rechecks it before capture and discards a PNG if the revision changed during capture. The canvas uses the same geometry in both editor and export. Footer stickers have a constrained wrapping row, captions have a bounded width, and decorative corner art has reserved clearance.
