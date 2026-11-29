@@ -185,3 +185,23 @@ Export waits for the current canvas measurement and existing image/artwork readi
 ### Collage regression safeguards
 
 Generate requires four loaded photos, loaded selected artwork, and a valid measurement for the current canvas revision. Edit and width events advance that revision immediately. The Generate handler rechecks it before capture and discards a PNG if the revision changed during capture. The canvas uses the same geometry in both editor and export. Footer stickers have a constrained wrapping row, captions have a bounded width, and decorative corner art has reserved clearance.
+
+## Milestone 5 completion and proposed Milestone 6 · November 29, 2026
+
+All nine audited feature areas are implemented. The student confirmed that both photo layouts work on their physical iPhone and approved the regression fixes. Final device regression remains the first Milestone 6 activity. Verify system icon and launch artwork in a native build only if evaluating the standalone presentation. Expo Go remains the primary demo path.
+
+### Proposed Milestone 6
+
+1. Run a final iPhone checklist on the candidate commit. Cover timer and pose settings, cancellation, draft protection, both layouts, a long decorated footer, PNG preview/export, and Memories after force quitting Expo Go. Record only observed results.
+2. Add a minimal GitHub Actions workflow for every push and for pull requests. Use the project's tested Node 24/npm setup and lockfile, then run `npm ci`, lint, typecheck, and tests. Verify the checks from a fresh checkout, including Expo Router type behavior without pre-existing `.expo` files. Keep iOS bundling as a release verification step and check that Actions is green on the submitted commit.
+3. Audit tracked files for credentials, personal photos, generated artifacts, unused code, and starter content. Limit changes to verified cleanup and bugs. Retain the student-written geometry, its validation, and the separate attribution in the prompt log.
+4. Reconcile deliverables with the [official CMU Project 3 instructions](https://www.cs.cmu.edu/~113/project3.html). The public repository and test suite are present. The student completes the README and a separate unaided reflection, and verifies the prompt log accounts for their contributions and the AI tools used. Expo on a physical phone and SQLite satisfy the two technology categories.
+5. Verify the public repository and demo from a clean setup, link Four Ever from the deployed portfolio, record a short demo on the physical iPhone, and check that the video opens in a signed-out or incognito window. Submit the repository URL and video link via the course form by Wednesday, December 2 at 11:59 p.m. Prepare for the in-person oral exam, including explaining the student-authored layout math and validation.
+
+### Milestone 6 verification and delivery gates
+
+Four Ever CI runs on each push and pull request with Node 24.13.1, `npm ci`, lint, TypeScript, and the complete automated suite. A fresh checkout must typecheck before Expo generates local files. iOS Metro bundling is a separate local verification. GitHub must report a passing workflow for the commit submitted to the course.
+
+The demo platform is a physical iPhone in SDK 58-compatible Expo Go. The in-app branded launch is visible there. Verification of the installed icon, system splash, and app-specific native permission descriptions requires a native build. The course accepts a working phone demo with local run instructions.
+
+The student writes the README and separate reflection. The portfolio, short device video, submission form, and oral exam remain student responsibilities. The complete readiness and device checklist is in REVIEW.md.

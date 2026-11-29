@@ -32,6 +32,21 @@
           "imageWidth": 225
         }
       ],
+      [
+        "expo-camera",
+        {
+          "cameraPermission": "Allow $(PRODUCT_NAME) to take your four photo booth pictures.",
+          "microphonePermission": false,
+          "recordAudioAndroid": false
+        }
+      ],
+      [
+        "expo-media-library",
+        {
+          "photosPermission": false,
+          "savePhotosPermission": "Allow $(PRODUCT_NAME) to save finished strips to your photo library."
+        }
+      ],
       "expo-sqlite"
     ],
     "experiments": {

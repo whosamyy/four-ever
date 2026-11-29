@@ -249,3 +249,75 @@ This was a documentation-only audit. Lint, typecheck, and all five existing test
 4. Generate in each layout. Compare the preview with the PNG saved to Photos and shared to Files. Verify four photos, order, rotation, all footer decorations, and image proportions. Use Photos Info to note both PNG dimensions. iOS captures the measured canvas at the device's native scale, so the pixel values depend on the phone and preview width.
 5. Tap **Keep decorating** and confirm the layout, theme, caption, date, and sticker copies remain. Save the design to Memories, go back to editing, change only the layout, and tap Back. Confirm the discard dialog appears and **Keep editing** preserves the edit.
 6. Save both shapes to Memories, force quit Expo Go, reopen the same project, and confirm both records open and match their exported PNGs. From a reopened memory, verify Share and Save to Photos.
+
+## Final Milestone 5 audit · November 29, 2026
+
+| Requirement | Status and evidence |
+| --- | --- |
+| Countdown | Implemented. The setup screen offers 3, 5, and 10 seconds per photo. Capture tests cover all three durations. |
+| Pose packs | Implemented. Besties, Couples, Silly, Cute, and Random are selectable. Tests check that the chosen pack supplies four distinct prompts. |
+| Home and branding | Implemented. Home uses the Four Ever wordmark, sample strips, and a ticket-style booth entrance. |
+| Icon and splash | Implemented and configured in app.json, with an in-app launch overlay. The installed icon and native launch screen still require a standalone native build to verify. |
+| Unsaved-session protection | Implemented. Review and editor guard destructive exits. Saving the current design clears its warning, and a subsequent edit can restore it. |
+| Small-screen usability and navigation | Implemented. Shared safe areas, adjusted keyboard insets, compact layouts, and a larger-text fallback are present. Final checks across compact screens, larger text, and native navigation remain. |
+| Themes and stickers | Implemented. The source contains 15 themes and 26 sticker assets. The canvas test exercises both layouts with every theme and sticker. |
+| Classic Strip and 2×2 Collage | Implemented and student confirmed working on their physical iPhone. The student authored and validated the geometry. Codex wired the geometry into the editor and export, with earlier ChatGPT assistance recorded separately. |
+| Persistent SQLite Memories | Implemented. SQLite stores metadata, PNGs live in persistent documents storage, and the gallery supports reopening, exporting, and confirmed deletion. Repeat persistence and permission checks during the final iPhone regression. |
+
+No Milestone 5 implementation requirement remains open in the audited scope. The student confirmed both layouts worked and approved the implementation and fixes. They did not report individual outcomes for the entire regression checklist. Local lint, typecheck, 13 automated tests, and iOS bundling passed. Node emits its existing module-format warning.
+
+GitHub's public repository metadata reports that the repository is public with default branch main. The root README remains a student outline, no reflection file is present, and no GitHub Actions workflow is tracked. Demo video, portfolio link, submission form, and oral exam are outside this repository audit. The course requirements were checked against the [official CMU Project 3 page](https://www.cs.cmu.edu/~113/project3.html).
+
+## Milestone 6 · Final verification and submission readiness · November 29, 2026
+
+### Code and repository review
+
+- Camera: reviewed the permission request and Settings recovery, lens readiness, sequential capture, and cancellation on blur/background. The captured photos are temporary camera cache files managed by the platform. Native-facing permission configuration now describes camera use and add-only Photos access. Config introspection confirmed the camera and add-only Photos descriptions and the absence of microphone and photo-read descriptions.
+- Review and editor: traced the confirmed discard actions, saved-design comparison, keyboard/compact layout behavior, and export gating. The tests exercise the two geometry modes, rapid revision changes, rotated sticker bounds, and the canvas element tree across all 15 themes and 26 stickers. The same native canvas generates the PNG used for Photos, sharing, and the gallery.
+- Memories: reviewed bound SQLite parameters, staged local PNG writes, deduplication, missing-file handling, Photos/share feedback, and confirmed deletion. SQLite and filesystem writes use separate resources. Interrupted writes can still leave an abandoned image or a missing-image record. The missing-image state remains removable. SQLite persistence and device exports require final on-phone verification.
+- Repository: removed the Expo starter Explore tab, reset script, and their unused components and assets. The web tab bar links to Home and the existing Memories fallback. Kept the installed SDK and dependency lockfile unchanged. The template still declares some packages beyond the app's direct usage. Removed no packages in this pass to preserve the tested Expo graph.
+- Privacy: checked tracked filenames and retained Git history for common private-key, GitHub, AWS, and API-token signatures. No matches were found by that scan, and no user photos or database files were tracked. Local environment files are now ignored. Sample photos are the fictional ImageGen assets recorded in the prompt log. No API credentials are needed to run the app.
+
+### Actual verification
+
+| Check | Result |
+| --- | --- |
+| Fresh `npm ci` using the committed lockfile | Passed in an isolated source copy with no node_modules or generated Expo declarations. Node 24.13.1 and npm 11.8.0. |
+| `npm run lint` | Passed in the fresh copy. |
+| `npx tsc --noEmit` | Initially failed because the clean copy had no generated CSS side-effect declaration. Passed after adding a tracked declaration for the existing global stylesheet. |
+| `npm test` | 13 passed, 0 failed. Node emitted its existing TypeScript module-format warning. |
+| iOS bundling | Passed with `npx expo export --platform ios`. This is JavaScript bundling, not a native build. |
+| GitHub Actions | Workflow added. Hosted execution is pending the student's commit and push. Check the matching commit in the repository's Actions tab. |
+| Final physical iPhone regression | Pending. Earlier student reports confirmed both layouts on a physical iPhone and successful earlier milestone workflows. No new device results were provided for this pass. |
+
+npm reported three moderate dependency entries in the `expo` / `@expo/fingerprint` / `minimatch` chain and an ESLint 9 deprecation notice. npm's offered audit remediation would switch Expo to SDK 52. Retained SDK 58 and its committed lockfile for compatibility.
+
+### Course submission checklist
+
+| Status | Requirement |
+| --- | --- |
+| Complete in this repository | Public GitHub source, Expo on a physical iPhone and SQLite as the two technical categories, specification, review, prompt log, and automated tests. |
+| Documented evidence | Pushed milestones show incremental development. The log shows student decisions such as limiting features, choosing preset sticker positions, and implementing and validating the layout geometry. Codex's implementation and tests and the earlier ChatGPT assistance are credited separately. Commit dates and recorded work do not establish the number of hours. |
+| Needs a hosted result | Commit and push the new workflow and verify a green run on the exact submission SHA. |
+| Needs iPhone verification | Run the checklist below on the release candidate and record the observed results. If testing standalone branding, use a native iOS build to inspect the installed icon and system splash. |
+| Student authorship | The root README skeleton covers description, features worth highlighting, installation, usage, architecture and secrets, testing, limitations, and AI disclosure. Fill it in yourself. Cite AI tools that generated substantial code. If any AI-generated documentation is added to the README, label it at the bottom. Write and add a separate unaided reflection. |
+| Student submission | Publish the portfolio entry, record and upload the physical-phone demo, verify links signed out, submit through the official form, and attend the in-person oral exam. The assignment page's current form link points to a placeholder that returned 404 during this review. Use the working link published through the course's official channel or ask course staff where to find it. |
+
+The [official assignment](https://www.cs.cmu.edu/~113/project3.html) lists a deadline of Wednesday, December 2 at 11:59 p.m. The repository already contains the student-authored geometry and input validation. The prompt log preserves the significant in-workspace prompts, iterations, and actual results. Separate ChatGPT prompts and the exact model used outside this workspace remain unavailable and can be added by the student if available.
+
+### Physical iPhone regression checklist
+
+1. From a fresh checkout run `npm ci` and `npx expo start --go --tunnel`. Scan the new QR code in the iPhone Camera app and open the SDK 58 project in Expo Go. Verify the in-app launch, Home, booth ticket, and Memories navigation with the Expo starter tab absent.
+2. Deny camera permission, confirm recovery guidance, and grant permission in Settings. Test both lenses. Run 3-, 5-, and 10-second settings across multiple pose packs. Confirm one countdown and one progress update per shot, four ordered shots, and automatic review. Cancel one session and background another, then verify neither opens review or takes late photos.
+3. Try Retake, Back, and Start over with unsaved work. Cancel the confirmation and verify the edits remain. Save the exact design to Memories and confirm leaving it is unblocked. Change only the layout and verify the warning returns.
+4. Test both layouts with distinct photos, Classic Film perforations, pale and dark themes, and stickers from all packs. Swap layout rapidly and generate. Check the final layout, long caption, date, multiple footer stickers, large tilted edge stickers, and **Keep decorating**. Repeat with larger iPhone text and the keyboard open.
+5. Save a PNG to Photos and share it to Files. Compare each with the preview and use Photos Info to record pixel dimensions. Deny Photos permission and verify Memories still saves. Restore Photos access and verify save from memory detail.
+6. Save both shapes, check newest-first order, force quit Expo Go, and reopen the same project. Open and re-export both memories. Cancel a deletion and confirm the record stays. Then confirm deletion and reopen again to verify that it is gone from Memories and its separate Photos/Files copies remain.
+7. Use a release/native build only to verify the installed icon, system splash, and app-specific permission wording. Expo Go runs inside its own app and is suitable for testing the in-app experience.
+
+### Portfolio, demo, and oral exam preparation
+
+- In the deployed portfolio's Projects section, add the name, a short student-written description, a screenshot of both layouts, and links labeled **Source code** and **Demo video**. Link Source code to [the public Four Ever repository](https://github.com/whosamyy/four-ever), deploy the portfolio update, and verify the links in an incognito window. Briefly identify your geometry and validation, the Expo/SQLite architecture, and a design choice you made.
+- Suggested demo sequence: open Four Ever on the iPhone, show timer and pose settings, capture, then demonstrate Classic Strip and 2×2 Collage. Add a theme and sticker, generate the PNG, save to Memories, and reopen it. Explain the rectangle math you wrote and how the app uses SQLite metadata and the local PNG. Upload to YouTube or Drive and verify guest access before using the link.
+- Oral exam prep: explain your geometry function and input validation from source, including row-major ordering and gutters. Trace from shutter cancellation to editor, measured canvas, PNG, and SQLite. Be ready to explain the test cases, preset positioning tradeoff, and the division between your work and AI assistance. Review the commit and prompt log for actual iterations you can discuss.
+- Before the deadline: check the latest pushed SHA is green in Actions, README and separate reflection are in the public repo, portfolio and video links work signed out, and the official submission form receives the repository and video URLs.

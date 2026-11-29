@@ -1231,3 +1231,191 @@ Provide a final physical iPhone testing checklist. Do not claim device tests hav
 - The student requested regression review of both layouts. The student's existing geometry and validation remained unchanged. Earlier ChatGPT assistance is recorded under the original geometry work. No new student code or separate ChatGPT output was supplied for this pass.
 - OpenAI Codex (GPT-6 model family, exact variant unavailable) traced layout measurement and export, closed the stale-ready window, added footer clearance, and wrote regressions for layout revisions and the canvas element tree across every theme and sticker. The existing draft, save, and sharing paths were reviewed in source.
 - Lint, typecheck, 13 automated tests, and the iOS bundle passed. These checks did not run native UI or storage on a phone. The iPhone checklist is in REVIEW.md.
+
+## November 29, 2026 - Final Milestone 5 audit and proposed Milestone 6
+
+### Verbatim user prompt
+
+```text
+I tested the Classic Strip and 2×2 Collage layouts on my physical iPhone, and both work successfully.
+
+
+
+I approve the layout implementation and regression fixes.
+
+
+
+Before proceeding to Milestone 6, please conduct a final Milestone 5 audit.
+
+
+
+Verify whether the following features have been implemented:
+
+- Selectable 3-, 5-, and 10-second countdowns.
+- Besties, Couples, Silly, Cute, and Random pose packs.
+- Redesigned Home screen and Four Ever branding.
+- Custom app icon and splash screen configuration.
+- Unsaved-session protection.
+- Small-screen usability and navigation improvements.
+- All 15 decorative themes and 26 illustrated stickers.
+- Classic Strip and 2×2 Collage layouts.
+- Persistent SQLite Memories gallery.
+
+Identify any remaining incomplete requirements. Do not add unrelated features or unnecessarily redesign working components.
+
+
+
+If Milestone 5 is complete, propose a plan for Milestone 6 covering:
+
+- Final regression testing.
+- GitHub Actions CI.
+- Code quality and repository cleanup.
+- Verification against the official CMU Project 3 requirements.
+- Documentation completeness.
+- Submission readiness.
+
+Accurately document my geometry implementation and validation work separately from AI-assisted integration.
+
+
+
+Update SPEC.md, REVIEW\.md, and prompt_log.md. Do not generate my personal reflection or student-authored README content.
+```
+
+### Work recorded
+
+- **Student work and verification.** The student implemented both layouts' geometry and validation in src/features/strip-layout.ts. They reported that both layouts work on their physical iPhone and approved the integration and fixes. No individual outcomes for the entire regression checklist were reported.
+- **Earlier ChatGPT assistance.** ChatGPT assisted with the original geometry and preset work. The exact off-workspace prompts and model were unavailable.
+- **Codex assistance.** Codex previously implemented the editor and export integration and the regression fixes. On this turn, OpenAI Codex (GPT-6 family, exact variant unavailable) audited the nine requested feature areas, checked the official assignment and public GitHub status, and proposed Milestone 6. Lint, typecheck, all 13 tests, and iOS bundling passed. Only planning and audit documentation changed.
+
+## November 29, 2026 - Milestone 6 verification and submission readiness
+
+### Verbatim user prompt
+
+```text
+I approve the proposed Milestone 6 plan. Please proceed with final testing, GitHub Actions CI, repository cleanup, and submission readiness.
+
+### 1. GitHub Actions CI
+
+Create a GitHub Actions workflow that runs on every push and pull request.
+
+
+
+The workflow should:
+
+- Use a Node.js version compatible with the existing Expo SDK.
+- Install locked dependencies using npm ci.
+- Run lint.
+- Run TypeScript typechecking.
+- Run the complete automated test suite.
+- Fail if any required check fails.
+
+Use the existing package scripts where possible. Verify that the workflow passes on GitHub after I commit and push.
+
+### 2. Final code review
+
+Review the entire Four Ever codebase for:
+
+- Potential runtime errors.
+- Camera permission handling.
+- Countdown and session cancellation.
+- Unsaved-session protection.
+- Both photo layouts.
+- All 15 decorative themes and 26 illustrated stickers.
+- Preview and PNG export consistency.
+- SQLite persistence and image file management.
+- Saving, sharing, and deletion.
+- Small-screen usability.
+- Unnecessary dependencies, unused code, and debugging statements.
+- Accidentally committed credentials or sensitive information.
+
+Make only targeted fixes. Do not unnecessarily refactor working code or introduce additional features.
+
+
+
+Preserve my getStripLayout implementation and input validation.
+
+### 3. Course requirements audit
+
+Review the official Project 3 requirements again:\
+[https://www.cs.cmu.edu/\~113/project3.html](https://www.cs.cmu.edu/~113/project3.html)
+
+
+
+Create a comprehensive submission readiness checklist distinguishing:
+
+- Completed requirements.
+- Requirements that need my physical iPhone verification.
+- Requirements that I must complete personally.
+- Any remaining technical or documentation issues.
+
+Verify that the project satisfies the Expo mobile development and database technical categories.
+
+
+
+Review whether the documentation accurately demonstrates incremental development, meaningful testing, human decision-making, and personal coding contributions.
+
+### 4. Documentation
+
+Review SPEC.md, REVIEW\.md, and prompt_log.md for completeness and accuracy.
+
+
+
+Ensure that:
+
+- Significant prompts are recorded verbatim.
+- Development iterations and bug fixes are documented.
+- Actual test results are recorded.
+- My geometry implementation and validation work are accurately distinguished from ChatGPT guidance and Codex-generated integration.
+- No development history, testing results, hours, or personal contributions are fabricated.
+
+Check whether the README skeleton contains every section required by the assignment. Leave the student-authored content for me to write.
+
+
+
+Do not generate or edit REFLECTION.md on my behalf.
+
+### 5. Portfolio and demo preparation
+
+Provide:
+
+- A list of information I should include in my portfolio project entry.
+- Instructions for linking the public GitHub repository.
+- A suggested demo video sequence that showcases the most important features.
+- A checklist for preparing for the oral exam.
+- A final submission checklist based on the official requirements.
+
+### 6. Final verification
+
+Run:
+
+- npm ci
+- npm run lint
+- npx tsc --noEmit
+- npm test
+- iOS bundling
+
+Verify that a fresh installation works with the committed dependency lockfile.
+
+
+
+Provide a final physical iPhone regression checklist. Do not mark any unverified physical-device tests as passing.
+
+
+
+Clearly document limitations involving Expo Go, the standalone app icon, and the native splash screen.
+
+
+
+Update SPEC.md, REVIEW\.md, and prompt_log.md, including this prompt verbatim.
+
+
+
+Do not submit anything on my behalf. Report all changes, actual verification results, remaining issues, and the exact steps I need to complete before submission.
+```
+
+### Work recorded
+
+- **Student work.** The student authored the two-mode `getStripLayout` geometry and validation and reported both layouts working on their physical iPhone before Milestone 6. The student approved the release plan. No new student code or final iPhone outcomes were supplied in this request.
+- **Earlier ChatGPT assistance.** The original geometry and preset guidance is described above. Separate ChatGPT prompts and exact model information were unavailable in the workspace.
+- **Codex assistance.** OpenAI Codex (GPT-6 model family, exact variant unavailable) reviewed the runtime paths, checked tracked files and history for common credential patterns, removed Expo starter content, refined native permission configuration, and added GitHub Actions CI. The clean copy initially failed on a missing CSS module declaration. Codex added the scoped declaration and reran the checks. The committed lockfile and student geometry stayed intact. `npm ci`, lint, typecheck, all 13 tests, native config introspection, and iOS bundling passed locally. GitHub Actions is pending the student's push.
+- **Course audit.** Codex checked the official requirements. The form hyperlink was a placeholder returning 404. The official course channel is needed for a working link. Codex recorded verification gaps and prepared checklists without authoring README prose or any reflection.
