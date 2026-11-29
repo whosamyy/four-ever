@@ -19,6 +19,7 @@ export default function RootLayout() {
           <Stack.Screen name="booth" />
           <Stack.Screen name="preview" />
           <Stack.Screen name="editor" />
+          <Stack.Screen name="memory/[id]" />
         </Stack>
       </BoothSessionProvider>
     </ThemeProvider>

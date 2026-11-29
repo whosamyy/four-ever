@@ -92,3 +92,24 @@ The student reported that Milestone 2 worked successfully on a physical iPhone u
 2. Try **Strawberry Milk**, **Cherry Pop**, and **Classic Film**. Confirm the six options fit within the controls column and the frame, text, and selected checkmark update immediately. Check the photos remain in order and evenly spaced.
 3. On a dark frame, add all four stickers, enable the date, and type a long caption. Generate the strip, save it to Photos, and use **Share strip → Save to Files**. Compare both files against the live design, including all four photos and the full footer. Confirm the Save button shows **Saved to Photos** after a successful save.
 4. Tap **Keep decorating** and confirm the selected preset, caption, stickers, and date are restored. Choose a different preset and regenerate. Confirm the new PNG reflects the change.
+
+## Milestone 3 · Physical iPhone confirmation
+
+The student reported that the customizable strip editor worked successfully on a physical iPhone using Expo Go and approved Milestone 4. No individual checklist results or measurements were supplied.
+
+## Milestone 4 · Memories
+
+- Added SDK 58-compatible `expo-sqlite` and `expo-file-system`. The gallery uses a versioned local table and stores PNGs under the Expo Go project's persistent documents directory. Web has no local Memories storage.
+- The editor and memory detail share Photos and sharing helpers, while **Save to Memories** uses only SQLite and the filesystem. A disabled saved state prevents repeat taps and the database deduplicates byte-identical PNGs across generated exports.
+- Failed storage operations show retryable errors. Missing files leave a removable record. A force quit during a filesystem/SQLite mutation can leave an unindexed file or a missing-image record because the two resources commit separately. An identical save can replace an abandoned copy or repair a missing image. Gallery detail can remove a missing-image record.
+- Lint and typecheck passed locally after refreshing generated Expo Router types. All four existing automated tests and iOS bundling passed. Native persistence, Photos permission behavior, and file removal await physical iPhone testing.
+
+### Milestone 4 iPhone checklist
+
+1. From the project root run `npm ci` and `npx expo start --go --tunnel`. Open the current QR code in the iPhone Camera app and launch this project in Expo Go. Keep Metro running for the reopen test.
+2. Open **Memories**. On a fresh project, check the empty scrapbook state and use **Enter the booth**. Capture four shots, continue to the editor, choose a theme, enter a distinct caption such as `Memory One`, and tap **Generate strip**.
+3. To test independent saves, deny Photos access if prompted. If already granted, set Expo Go's Photos access to **None** in iPhone Settings first. Back in the generated strip, tap **Save to Photos** and verify denial feedback. Tap **Save to Memories** and verify **Saved to Memories** appears. Rapidly tapping the save action should still yield one entry.
+4. Tap **Back** and open **Memories**. Confirm one card for `Memory One`, then open it and check the full strip, selected theme, and date. Capture and save a second strip with a different caption or theme. Verify the second entry appears first.
+5. Open the iPhone app switcher and swipe Expo Go away to force quit. Reopen the same Four Ever project from the current QR code. Open **Memories** and verify the same two strips and order. Check both full images load.
+6. Open a saved strip, tap **Share strip → Save to Files**, and open the PNG from Files. Re-enable Photos access, tap **Save to Photos** from the saved strip, and confirm the newest image in Photos is the correct strip.
+7. In detail, tap **Delete memory**, then **Cancel** and verify the strip remains. Repeat and confirm **Delete**. Verify the gallery shows only the other memory, even after another force quit and reopen. Remove the last test memory if you want to verify the empty state again. Previously exported copies in Photos and Files should remain.

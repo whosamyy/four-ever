@@ -1,10 +1,10 @@
-import { requestPermissionsAsync, saveToLibraryAsync } from 'expo-media-library/legacy';
-import * as Sharing from 'expo-sharing';
 import { useEffect, useRef, useState, type ElementRef } from 'react';
-import { Image, Linking, Pressable, StyleSheet, Switch, Text, TextInput, View } from 'react-native';
+import { Image, Linking, Platform, Pressable, StyleSheet, Switch, Text, TextInput, View } from 'react-native';
 import { captureRef, releaseCapture } from 'react-native-view-shot';
 
 import { BoothButton, boothColors } from '@/features/booth/ui';
+import { saveMemory } from '@/features/memories/store';
+import { saveStripToPhotos, shareStripImage } from '@/features/memories/strip-export';
 import { PresetControls, presets, type Preset } from '@/features/preset-controls';
 
 import StripCanvas from './strip-canvas';
@@ -33,6 +33,7 @@ export default function StripEditor({ photos, onReset }: Props) {
   const [output, setOutput] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [saved, setSaved] = useState(false);
+  const [savedToMemories, setSavedToMemories] = useState(false);
   const [message, setMessage] = useState('');
   const [showSettings, setShowSettings] = useState(false);
 
@@ -40,7 +41,7 @@ export default function StripEditor({ photos, onReset }: Props) {
     mounted.current = true;
     return () => {
       mounted.current = false;
-      if (captureUri.current) releaseCapture(captureUri.current);
+      if (!operationInFlight.current && captureUri.current) releaseCapture(captureUri.current);
     };
   }, []);
 
@@ -60,6 +61,7 @@ export default function StripEditor({ photos, onReset }: Props) {
     setOutput(null);
     setLoadedPhotos([]);
     setSaved(false);
+    setSavedToMemories(false);
     setMessage('');
     setShowSettings(false);
   }
@@ -73,10 +75,11 @@ export default function StripEditor({ photos, onReset }: Props) {
     try {
       await action();
     } catch {
-      setMessage(failureMessage);
+      if (mounted.current) setMessage(failureMessage);
     } finally {
       operationInFlight.current = false;
-      setBusy(false);
+      if (mounted.current) setBusy(false);
+      else if (captureUri.current) releaseCapture(captureUri.current);
     }
   }
 
@@ -96,28 +99,33 @@ export default function StripEditor({ photos, onReset }: Props) {
   function saveStrip() {
     if (!output || saved) return;
     return run(async () => {
-      const permission = await requestPermissionsAsync(true);
-      if (!mounted.current) return;
-      if (!permission.granted) {
+      const result = await saveStripToPhotos(output, () => mounted.current);
+      if (!mounted.current || result.status === 'cancelled') return;
+      if (result.status === 'denied') {
         setMessage('Allow Expo Go to add photos in Settings, then try again.');
-        setShowSettings(!permission.canAskAgain);
+        setShowSettings(!result.canAskAgain);
         return;
       }
-      await saveToLibraryAsync(output);
       setSaved(true);
       setMessage('Saved to Photos.');
     }, 'Could not save to Photos. Your strip is still available to share.');
   }
 
+  function saveToMemories() {
+    if (!output || savedToMemories) return;
+    return run(async () => {
+      await saveMemory(output, details.caption.trim(), selectedPreset.name);
+      if (!mounted.current) return;
+      setSavedToMemories(true);
+      setMessage('Saved to Memories.');
+    }, 'Could not save to Memories. Your strip is still available to export.');
+  }
+
   function shareStrip() {
     if (!output) return;
     return run(async () => {
-      if (!(await Sharing.isAvailableAsync())) {
-        setMessage('The share sheet is unavailable on this device.');
-        return;
-      }
-      if (!mounted.current) return;
-      await Sharing.shareAsync(output, { mimeType: 'image/png', UTI: 'public.png' });
+      const available = await shareStripImage(output, () => mounted.current);
+      if (mounted.current && !available) setMessage('The share sheet is unavailable on this device.');
     }, 'Could not open the share sheet. Try again.');
   }
 
@@ -131,7 +139,14 @@ export default function StripEditor({ photos, onReset }: Props) {
             resizeMode="contain"
             style={[styles.exportPreview, { aspectRatio: stripSize.width / stripSize.height }]}
           />
-          <BoothButton label={saved ? 'Saved to Photos' : 'Save to Photos'} disabled={busy || saved} onPress={saveStrip} />
+          {Platform.OS !== 'web' && (
+            <BoothButton
+              label={savedToMemories ? 'Saved to Memories' : 'Save to Memories'}
+              disabled={busy || savedToMemories}
+              onPress={saveToMemories}
+            />
+          )}
+          <BoothButton secondary label={saved ? 'Saved to Photos' : 'Save to Photos'} disabled={busy || saved} onPress={saveStrip} />
           <BoothButton label="Share strip" disabled={busy} onPress={shareStrip} />
           <BoothButton label="Keep decorating" secondary disabled={busy} onPress={editStrip} />
         </>

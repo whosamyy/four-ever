@@ -20,6 +20,11 @@ export default function AppTabs() {
         />
       </NativeTabs.Trigger>
 
+      <NativeTabs.Trigger name="memories">
+        <NativeTabs.Trigger.Label>Memories</NativeTabs.Trigger.Label>
+        <NativeTabs.Trigger.Icon sf="heart.rectangle" src={require('@/assets/images/tabIcons/explore.png')} />
+      </NativeTabs.Trigger>
+
       <NativeTabs.Trigger name="explore">
         <NativeTabs.Trigger.Label>Explore</NativeTabs.Trigger.Label>
         <NativeTabs.Trigger.Icon

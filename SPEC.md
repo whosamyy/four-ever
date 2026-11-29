@@ -75,3 +75,11 @@ The exporter captures the same native view shown in the editor after its photos 
 ### Integrated editor
 
 The supplied `strip-layout.ts` places four photos at the measured workbench width. The canvas uses its photo rectangles and footer boundary, then lays out the caption, stickers, and date at their natural height. The supplied frame/theme presets set the frame and text together. Strawberry Milk is the initial choice. The selected preset is editor state and survives **Keep decorating**. Capturing the live canvas keeps export and preview on the same rendering path.
+
+## Approved Milestone 4 Memories
+
+A generated strip can be saved inside Four Ever independently of iPhone Photos. The gallery opens from the Memories tab and lists saved strips newest first. Each entry opens its full image and offers Photos, sharing, and confirmed deletion. The scrapbook uses paper cards, pink tape accents, and a first-capture empty state.
+
+The repository initializes SQLite lazily and stores ID, relative PNG path, creation timestamp, caption, and theme. It uses a SHA-256 digest of the generated PNG as the primary key, so a byte-identical export only creates one memory. Files live under the app's documents directory. Mutations are serialized, file copies are staged before being published, and the row is inserted after the copy succeeds. Deletion removes the file before removing the row. A missing image remains visible as a removable record. The app keeps temporary editor output available until its current save or export finishes.
+
+Acceptance requires two differently decorated strips to survive force quit and reopen in the same Expo Go project, with correct order and content. Verify independent Photos and Memories saves, repeated-save protection, re-export from detail, and both dismissal and confirmation of deletion.

@@ -368,3 +368,75 @@ Do not proceed to Milestone 4 yet. Provide instructions for testing the complete
 - The student worked with ChatGPT on the strip geometry and frame/theme controls and supplied the resulting files in the workspace. The ChatGPT conversation, model, and exact division between student-written and ChatGPT-generated lines were not available to Codex. The student can record their specific edits and the ChatGPT prompts from that conversation.
 - OpenAI Codex (GPT-6 model family, exact variant unavailable) authored the original Milestone 3 editor infrastructure. For this integration Codex added the preset-to-appearance mapping, adapted the supplied controls for the narrow editor column and disabled them during export, connected the supplied geometry to the canvas, and added a geometry regression test. The supplied geometry formula and six named preset definitions were kept intact.
 - Lint, typecheck, four automated tests, and iOS bundling passed locally. The integrated editor's physical iPhone results are pending.
+
+## Milestone 4 - Device confirmation and Memories
+
+### Verbatim user prompt
+
+```text
+I tested Milestone 3 on my physical iPhone using Expo Go, and the customizable photo strip editor works successfully.
+
+
+
+I approve proceeding to Milestone 4: the persistent Memories gallery using SQLite.
+
+
+
+Please implement the following:
+
+
+
+**Persistent storage**
+
+- Use expo-sqlite to store photo strip records.
+- Store finished PNG images in the app's persistent documents directory rather than temporary storage.
+- Store each memory's unique ID, relative image path, creation date, caption, and selected theme.
+- Ensure memories survive closing, force quitting, and reopening the app.
+- Prevent accidental duplicate records.
+
+**Memories gallery**
+
+- Display saved photo strips in a visually appealing gallery.
+- Sort memories from newest to oldest.
+- Allow users to tap a memory to view the full photo strip.
+- Allow users to save and share previously stored strips.
+- Allow users to delete memories with a confirmation dialog.
+- Remove the corresponding image file when deleting a memory.
+- Create a cute empty state encouraging users to capture their first memory.
+
+**Editor integration**
+
+- Add a Save to Memories button after generating a photo strip.
+- Make saving to Memories independent of saving to the iPhone's Photos library.
+- Ensure denying Photos permission does not prevent users from saving memories inside Four Ever.
+- Provide clear feedback when a memory is successfully saved.
+
+**Design**\
+Make the Memories gallery feel like a personal scrapbook or collection of nostalgic keepsakes rather than a generic image gallery. Maintain the existing Korean photo booth aesthetic with cream, pastel pink, cherry red, and vintage details.
+
+
+
+**Technical requirements**
+
+- Maintain Expo Go and SDK compatibility.
+- Handle database initialization, missing image files, storage errors, and deletion gracefully.
+- Preserve all working functionality from previous milestones.
+- Keep the implementation modular and understandable.
+- Avoid unnecessary dependencies.
+
+Update SPEC.md, REVIEW\.md, and prompt_log.md, including this prompt verbatim. Record my successful Milestone 3 device testing.
+
+
+
+Run lint, typecheck, automated tests, and iOS bundling. Provide exact instructions for testing persistence and the gallery on my physical iPhone.
+
+
+
+Do not proceed to Milestone 5 until I have tested and approved Milestone 4.
+```
+
+### Work recorded
+
+- The student reported successful Milestone 3 physical iPhone testing in Expo Go and approved Memories.
+- OpenAI Codex (GPT-6 model family, exact variant unavailable) implemented SQLite metadata, persistent PNG copies, digest-based deduplication, the scrapbook and detail screens, and editor save integration. The earlier student-supplied geometry and preset controls remain in use.
+- The first typecheck used stale generated route declarations. After regenerating Expo Router types, lint and typecheck passed. The four existing tests and iOS bundling passed locally. Milestone 4 iPhone outcomes are pending.
