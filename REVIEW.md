@@ -129,3 +129,17 @@ The student reported that the customizable strip editor worked successfully on a
 4. After the student adds the collage, repeat export for both layouts. Check photo order, consistent gutters, readable footer, and retention of the layout after **Keep decorating**.
 5. Save one strip in each available layout. Force quit, reopen the same project, and verify order, full-size viewing, saved captions and dates, share, Photos permission independence, and deletion. Use an empty gallery to check the first-capture path when available.
 6. If a filter prototype is approved, compare original, live filtered preview, generated PNG, and the saved image on the same iPhone. Test repeated switching and exporting before enabling filters.
+
+## Milestone 5 · Photo strip decoration
+
+- Replaced emoji/text stickers with seven original outlined transparent PNGs. Added reusable pattern tiles and print details, including gingham, lace, ruled paper, sparkles, and Classic Film perforations. Preserved the six existing themes and added Coquette, Scrapbook, and Y2K Sparkle.
+- The picker and footer share the same bundled artwork. Selected stickers wrap inside the footer, away from the photos. Export waits for the theme artwork and selected stickers in addition to the four images. No runtime package was added. The original four-cut geometry function is unchanged.
+- Inspected a contact sheet of the generated assets. Lint, typecheck, all four automated tests, and iOS bundling passed. Native preview/export parity and compact-screen behavior await iPhone verification.
+
+### Decoration iPhone checks
+
+1. Run `npx expo start --go --tunnel` and scan the fresh QR code. Complete a booth session and open the editor.
+2. Compare Strawberry Milk, Cherry Pop, Classic Film, Coquette, Scrapbook, and Y2K Sparkle. Look for the distinct header illustrations, border/texture details, and Classic Film side perforations. Verify Vanilla, Matcha, and Blueberry remain selectable.
+3. Type a long caption, turn on **Date stamp**, and select all seven stickers. Check that the stickers wrap in the footer without covering photos or clipping the caption and date. Deselect one, select it again, and switch between a dark and pale frame.
+4. Tap **Generate strip** immediately after changing a preset or sticker. Check that the button becomes available once the artwork appears and that the generated PNG includes the latest pattern, stickers, and date. Compare the same strip in Photos, Files via **Share strip**, and **Memories**.
+5. Tap **Keep decorating**, verify the selections remain, remove a sticker, and regenerate. Verify the new PNG reflects the removal.

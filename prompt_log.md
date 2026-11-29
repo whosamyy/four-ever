@@ -538,3 +538,111 @@ Do not proceed to final submission preparation until I have reviewed and tested 
 - The student approved Milestone 5 and reserved the 2×2 geometry and layout selection for their own implementation. No new student-authored code was reviewed during this planning pass.
 - OpenAI Codex (GPT-6 model family, exact variant unavailable) inspected the repository, researched SDK 58 filtering and splash support, and proposed a plan. No feature code, dependencies, README content, or reflection changed.
 - Baseline lint, typecheck, four automated tests, and iOS bundling passed. No additional physical-device outcomes were reported.
+
+## Milestone 5 - Photo strip decoration
+
+### Verbatim user prompt
+
+```text
+I want to improve the photo strip decorations so they feel much more aesthetically pleasing, creative, and polished.
+
+
+
+Right now, I do not want the decorative stickers to just be emojis. The current approach feels too placeholder-like and not visually cohesive enough for the final app.
+
+
+
+Please redesign the strip decoration system with the following goals:
+
+## Decoration goals
+
+- Replace emoji-style stickers with more visually cohesive decorative elements.
+- Use actual designed sticker assets or sticker-like decorative components instead of plain text emoji characters.
+- Keep the aesthetic cute, nostalgic, youthful, and inspired by Korean photo booth apps.
+- Maintain the cream, pastel pink, and cherry red visual identity, while allowing some themes to introduce other complementary colors.
+
+## Photo strip theme improvements
+
+I want the photo strip themes to be much less plain. Instead of only solid background/frame colors, create more decorative and visually distinct frame styles.
+
+
+
+Please add several theme presets with more personality, such as:
+
+- Strawberry Milk
+- Cherry Pop
+- Classic Film
+- Coquette
+- Scrapbook
+- Y2K Sparkle
+
+Each theme should include more than just a different background color. Add decorative details such as:
+
+- patterned or textured frame treatments
+- decorative borders
+- corner embellishments
+- ribbons, hearts, sparkles, flowers, stars, cherries, lace, or other cute motifs
+- themed caption/footer styling
+- date stamp styling that matches the theme
+
+## Sticker system
+
+Please replace the current emoji sticker rendering with a prettier sticker system.
+
+
+
+Preferred implementation:
+
+- Use local transparent PNG assets or another simple reliable asset-based approach compatible with Expo Go.
+- Keep the implementation simple and robust.
+- It is okay if stickers are selected from a predefined pack and rendered in preset positions rather than being fully draggable.
+
+Please include a small curated sticker pack, such as:
+
+- bows
+- hearts
+- flowers
+- sparkles
+- stars
+- cherries
+- ribbons
+
+If possible, support adding multiple decorative stickers, while keeping the composition visually balanced.
+
+## Technical constraints
+
+- Preserve all current working functionality.
+- Maintain Expo Go compatibility.
+- Avoid unnecessary complexity or fragile interactions.
+- Keep the editor understandable and manageable for a student project.
+- Do not introduce freeform dragging unless it is straightforward and reliable.
+- If you need to choose between PNG assets and SVG/vector rendering, choose the simpler and more maintainable approach and explain why.
+
+## UX expectations
+
+- The strips should feel like something someone would actually want to save and share.
+- Decorations should look integrated into the design, not randomly pasted on top.
+- The live preview and exported PNG must still match closely.
+- Keep the control UI simple and pleasant to use on an iPhone.
+
+## Deliverables
+
+First, inspect the current editor implementation and propose a focused plan for:
+
+1. how to replace emoji stickers,
+2. how to add more decorative strip themes,
+3. what assets or components are needed,
+4. what the simplest reliable implementation path is.
+
+Then implement the improved system.
+
+
+
+Update SPEC.md, REVIEW\.md, and prompt_log.md, including this prompt verbatim. Run lint, typecheck, tests, and iOS bundling. Provide iPhone testing instructions after implementation.
+```
+
+### Work recorded
+
+- OpenAI Codex (GPT-6 model family, exact variant unavailable) inspected the editor and Expo SDK 58 docs, designed and rasterized original sticker and pattern artwork with an offline Python/Pillow script, and integrated the decoration metadata, artwork loading, and shared strip rendering. Pillow was used for offline artwork creation only.
+- The student supplied the aesthetic brief. The existing geometry and preset control foundation came from the student's earlier work with ChatGPT. Codex added new preset metadata and preview artwork to that control. No new student-written code was supplied on this turn.
+- The selected illustrations, theme pattern, and header art share the photo canvas used by the current exporter. The composition keeps stickers in a wrapping footer. Visual inspection covered the asset sheet. Local checks passed and iPhone checks remain pending.

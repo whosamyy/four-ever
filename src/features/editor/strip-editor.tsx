@@ -8,7 +8,7 @@ import { saveStripToPhotos, shareStripImage } from '@/features/memories/strip-ex
 import { PresetControls, presets, type Preset } from '@/features/preset-controls';
 
 import StripCanvas from './strip-canvas';
-import { stickers, type StickerId, type StripAppearance, type StripDetails } from './strip-design';
+import { decorations, stickers, type StickerId, type StripAppearance, type StripDetails } from './strip-design';
 
 type Props = {
   photos: string[];
@@ -26,16 +26,22 @@ export default function StripEditor({ photos, onReset }: Props) {
   const appearance: StripAppearance = {
     frameColor: selectedPreset.color,
     inkColor: selectedPreset.textColor,
-    accentColor: selectedPreset.textColor,
+    decoration: decorations[selectedPreset.decoration],
   };
   const operationInFlight = useRef(false);
   const [loadedPhotos, setLoadedPhotos] = useState<string[]>([]);
+  const [loadedDecorations, setLoadedDecorations] = useState<string[]>([]);
   const [output, setOutput] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [saved, setSaved] = useState(false);
   const [savedToMemories, setSavedToMemories] = useState(false);
   const [message, setMessage] = useState('');
   const [showSettings, setShowSettings] = useState(false);
+  const decorationKey = selectedPreset.decoration;
+  const requiredDecorations = [`${decorationKey}:mark`, ...details.stickerIds];
+  if (appearance.decoration.pattern) requiredDecorations.push(`${decorationKey}:pattern`);
+  const readyToGenerate = stripSize.height > 0 && loadedPhotos.length === photos.length
+    && requiredDecorations.every((key) => loadedDecorations.includes(key));
 
   useEffect(() => {
     mounted.current = true;
@@ -45,7 +51,16 @@ export default function StripEditor({ photos, onReset }: Props) {
     };
   }, []);
 
+  function selectPreset(preset: Preset) {
+    if (preset === selectedPreset || operationInFlight.current) return;
+    setLoadedDecorations((loaded) => loaded.filter((key) => !key.includes(':')));
+    setSelectedPreset(preset);
+    setMessage('');
+  }
+
   function toggleSticker(id: StickerId) {
+    if (operationInFlight.current) return;
+    setLoadedDecorations((loaded) => loaded.filter((key) => key !== id));
     setDetails((current) => ({
       ...current,
       stickerIds: current.stickerIds.includes(id)
@@ -60,6 +75,7 @@ export default function StripEditor({ photos, onReset }: Props) {
     captureUri.current = null;
     setOutput(null);
     setLoadedPhotos([]);
+    setLoadedDecorations([]);
     setSaved(false);
     setSavedToMemories(false);
     setMessage('');
@@ -85,7 +101,7 @@ export default function StripEditor({ photos, onReset }: Props) {
 
   function generateStrip() {
     return run(async () => {
-      if (!strip.current || loadedPhotos.length !== photos.length) return;
+      if (!strip.current || !readyToGenerate) return;
       const uri = await captureRef(strip.current, { format: 'png', result: 'tmpfile' });
       if (!mounted.current) {
         releaseCapture(uri);
@@ -165,10 +181,13 @@ export default function StripEditor({ photos, onReset }: Props) {
                 captureTarget={strip}
                 onPhotoLoad={(uri) => setLoadedPhotos((loaded) => loaded.includes(uri) ? loaded : [...loaded, uri])}
                 onPhotoError={() => setMessage('A photo could not load. Start over to try again.')}
+                decorationKey={decorationKey}
+                onDecorationLoad={(key) => setLoadedDecorations((loaded) => loaded.includes(key) ? loaded : [...loaded, key])}
+                onDecorationError={() => setMessage('A decoration could not load. Try choosing another theme or sticker.')}
               />
             </View>
             <View style={styles.controls}>
-              <PresetControls selected={selectedPreset} onSelect={setSelectedPreset} disabled={busy} />
+              <PresetControls selected={selectedPreset} onSelect={selectPreset} disabled={busy} />
               <Text style={styles.heading}>Caption</Text>
               <TextInput
                 accessibilityLabel="Caption"
@@ -183,7 +202,7 @@ export default function StripEditor({ photos, onReset }: Props) {
               />
               <Text style={styles.heading}>Stickers</Text>
               <View style={styles.stickerGrid}>
-                {stickers.map(({ id, label, glyph }) => {
+                {stickers.map(({ id, label, source }) => {
                   const selected = details.stickerIds.includes(id);
                   return (
                     <Pressable
@@ -194,7 +213,7 @@ export default function StripEditor({ photos, onReset }: Props) {
                       disabled={busy}
                       onPress={() => toggleSticker(id)}
                       style={[styles.stickerButton, selected && styles.stickerSelected]}>
-                      <Text style={[styles.stickerGlyph, selected && styles.stickerGlyphSelected]}>{glyph}</Text>
+                      <Image accessible={false} source={source} style={styles.stickerIcon} />
                     </Pressable>
                   );
                 })}
@@ -213,7 +232,7 @@ export default function StripEditor({ photos, onReset }: Props) {
           </View>
           <BoothButton
             label={busy ? 'Generating…' : 'Generate strip'}
-            disabled={busy || loadedPhotos.length !== photos.length || stripSize.height === 0}
+            disabled={busy || !readyToGenerate}
             onPress={generateStrip}
           />
         </>
@@ -255,8 +274,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   stickerSelected: { backgroundColor: boothColors.cherry },
-  stickerGlyph: { fontSize: 22, color: boothColors.cherry },
-  stickerGlyphSelected: { color: '#fff' },
+  stickerIcon: { width: 35, height: 35, resizeMode: 'contain' },
   dateControl: { alignItems: 'flex-start', gap: 6 },
   exportPreview: { alignSelf: 'center', width: '65%' },
   message: { textAlign: 'center', color: boothColors.cherry, fontWeight: '600' },

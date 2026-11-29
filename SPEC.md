@@ -114,3 +114,9 @@ Expo SDK 58 lists Skia as bundled in Expo Go. Color transforms can express grays
 ### Verification gates
 
 Run lint, TypeScript, the automated tests, and iOS bundling after each increment. Extend the capture tests for the selected duration and pack, and use the student's geometry tests for the collage. Review and test Milestone 5 on the physical iPhone before final submission preparation.
+
+### Milestone 5 decoration implementation
+
+Use the seven original transparent PNG illustrations in `assets/decorations/` both in the sticker tray and in a wrapping strip footer. Each selected sticker appears once, in pack order. The nine presets use combinations of repeatable frame patterns, header illustrations, photo borders, film perforations, and theme-specific caption and date treatments. Existing presets remain available and Coquette, Scrapbook, and Y2K Sparkle extend the set.
+
+The canvas contains the decoration layers and photo slots. Export waits for the four photos and all selected artwork to load, then captures the live canvas with the existing PNG exporter. **Keep decorating** retains theme and sticker choices. Saved Memories remain flattened images. The student's four-cut geometry and reserved 2×2 contribution continue to use the existing layout interfaces.
