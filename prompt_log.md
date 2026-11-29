@@ -249,3 +249,122 @@ Do not proceed to Milestone 3 until I have reviewed and tested Milestone 2.
 - OpenAI Codex (GPT-6 model family, exact variant unavailable) reviewed the SDK 58 docs, implemented the booth and review screens, integrated the existing fixed-strip export, and added capture-sequence tests.
 - Used a cancellable sequence with an awaited shutter for each shot and sampled poses without replacement. The photo review and export screens share completed URI state through a small React provider.
 - Automated capture tests, lint, typecheck, and iOS bundling passed locally. Milestone 2 phone results are pending student feedback.
+
+## Milestone 3 - Device confirmation and editor infrastructure
+
+### Verbatim user prompt
+
+```text
+I tested Milestone 2 on my physical iPhone using Expo Go, and everything works successfully.
+
+
+
+I approve moving on to Milestone 3: the customizable photo strip editor.
+
+
+
+I want users to be able to personalize their photo strips with:
+
+- Frame colors, including both pastel and bold colors.
+- Different photo strip themes.
+- Custom captions.
+- Cute stickers, such as hearts, stars, bows, and flowers.
+- Optional date stamps.
+- A live preview that updates immediately when customization options change.
+- Exported images that accurately match the preview.
+
+I want the editor to feel like a cute Korean photo booth decorating experience, not a generic photo editing interface.
+
+
+
+For the design, prioritize a large photo strip preview, intuitive customization controls, playful details, and consistent cream, pink, and cherry red styling.
+
+
+
+As previously agreed, I want to personally implement the layout geometry function and preset controls. Please identify the relevant files, explain how these components should work, and guide me through implementing them step by step rather than writing those components for me.
+
+
+
+You may implement the surrounding editor infrastructure, state management, navigation, and integration with the existing export functionality.
+
+
+
+Preserve all working functionality from Milestones 1 and 2. Maintain Expo Go compatibility.
+
+
+
+Update SPEC.md, REVIEW\.md, and prompt_log.md, including this prompt verbatim. Record my successful Milestone 2 device testing without inventing additional details.
+
+
+
+Run lint, typecheck, and existing automated tests. Provide instructions for testing the editor on my iPhone.
+
+
+
+Do not proceed to Milestone 4 until I have completed my personal coding contributions and tested the editor.
+```
+
+### Work recorded
+
+- The student confirmed Milestone 2 worked successfully on a physical iPhone in Expo Go and approved work on Milestone 3.
+- OpenAI Codex (GPT-6 model family, exact variant unavailable) built the live editor infrastructure, caption/sticker/date controls, and export integration using the existing Expo SDK 58 modules. The editor captures the visible strip and reuses the resulting PNG for both export actions.
+- The existing four-cut layout is represented by a temporary vertical stack. The student owns the final geometry and the pastel/bold frame and theme preset controls. SPEC.md describes the integration points.
+- Lint, typecheck, the three existing tests, and iOS bundling passed locally. Editor testing on the phone is pending.
+
+## Milestone 3 - Student and ChatGPT contribution integration
+
+### Verbatim user prompt
+
+```text
+I want to keep your original strip-editor.tsx implementation from Milestone 3.
+
+
+
+I have been working with ChatGPT on the strip layout geometry and frame/theme preset controls.
+
+
+
+Please inspect the current versions of:
+
+- strip-layout.ts
+- preset-controls.tsx
+- strip-editor.tsx
+- strip-canvas.tsx
+- strip-design.ts
+
+Check whether my changes are compatible with the existing architecture.
+
+
+
+In strip-editor.tsx, use the existing designated locations for appearance state and preset controls. Integrate the presets with the existing appearance prop and StripDetails structure rather than redesigning the entire editor.
+
+
+
+Please:
+
+- Preserve the original strip-editor.tsx implementation as much as possible.
+- Check and fix any type mismatches between the new presets and the existing appearance type.
+- Integrate the layout geometry function into strip-canvas.tsx.
+- Ensure the preset controls fit properly within the existing workbench layout on an iPhone.
+- Make sure frame and text colors update immediately in the live preview.
+- Preserve the selected theme when tapping Keep decorating.
+- Preserve image-loading safeguards, temporary file cleanup, mounted checks, permission handling, and duplicate-save prevention.
+- Ensure the generated PNG matches the customized preview.
+- Preserve all existing functionality.
+
+Run lint, typecheck, automated tests, and iOS bundling. Explain any changes you make and why they are necessary.
+
+
+
+Update SPEC.md, REVIEW\.md, and prompt_log.md. Accurately distinguish my contributions from ChatGPT-generated code and Codex-generated code.
+
+
+
+Do not proceed to Milestone 4 yet. Provide instructions for testing the completed editor on my iPhone.
+```
+
+### Work recorded
+
+- The student worked with ChatGPT on the strip geometry and frame/theme controls and supplied the resulting files in the workspace. The ChatGPT conversation, model, and exact division between student-written and ChatGPT-generated lines were not available to Codex. The student can record their specific edits and the ChatGPT prompts from that conversation.
+- OpenAI Codex (GPT-6 model family, exact variant unavailable) authored the original Milestone 3 editor infrastructure. For this integration Codex added the preset-to-appearance mapping, adapted the supplied controls for the narrow editor column and disabled them during export, connected the supplied geometry to the canvas, and added a geometry regression test. The supplied geometry formula and six named preset definitions were kept intact.
+- Lint, typecheck, four automated tests, and iOS bundling passed locally. The integrated editor's physical iPhone results are pending.

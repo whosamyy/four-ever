@@ -56,3 +56,22 @@ Use four manual shutter taps to isolate camera and export behavior. The prototyp
 ## Approved Milestone 2 booth
 
 Home opens a dedicated booth screen in the Expo Router stack. A session locks the selected lens, shows a three-second countdown and a fresh pose for each of four shots, and checks off each successful capture with a short flash. Cancellation on exit or background clears progress and discards late shutter results. A complete session opens a four-shot review with a full retake and a handoff to the existing fixed-strip export screen. Completed photo URIs are held in memory across these screens. The student owns the production strip geometry and preset controls in Milestone 3.
+
+## Approved Milestone 3 editor
+
+The editor displays a live four-cut strip alongside caption, sticker, and date controls. Compose the strip from the four session photos, preserving their capture order. Users can select any combination of heart, star, bow, and flower stickers. The date stamp is optional and uses the phone's local date when the editor opens.
+
+The exporter captures the same native view shown in the editor after its photos are loaded. It shows the generated PNG before saving or sharing it. **Keep decorating** returns to the draft with its options intact. Regenerating after an edit creates a fresh PNG. The editor remains session-local until Milestone 4.
+
+### Student implementation guide
+
+1. Create `src/features/editor/strip-layout.ts` for your pure geometry function. Decide the inputs first, such as available photo-area width, horizontal inset, gap, and photo aspect ratio. Decide whether the function returns separate photo rectangles plus total height. Keep the strip header, caption, stickers, and date in regular layout.
+2. Calculate the width available after insets, derive the photo height from the aspect ratio, then place the four photos from top to bottom. Use the photo index to advance by one photo height plus one gap. Reserve extra space for the final cell only if you want a bottom inset. Check that all four rectangles fit and have equal gaps at two different widths.
+3. Wire your result into `src/features/editor/strip-canvas.tsx` at the temporary four-image stack. Measure the photo area with `onLayout`, give its container the total height your function returns, and position each image from its corresponding rectangle. Keep the existing image load handlers and the capture ref on the outer strip. Write a small automated test for order, spacing, and bounds before checking it visually.
+4. Create `src/features/editor/preset-controls.tsx`. Choose your own pastel and bold swatches and at least two themes. In `strip-design.ts`, the `StripAppearance` type already exposes `frameColor`, `inkColor`, and `accentColor`. Use those fields to show a different frame, readable text, and a distinct decorative accent. Give each control an accessible name and a selected state.
+5. In `strip-editor.tsx`, replace the temporary `const appearance = defaultAppearance` with preset selection state. Mount your controls at the marked spot and pass a callback that updates the appearance. Decide whether choosing a theme resets the custom frame color or preserves it, and make that behavior consistent. Pass the same derived appearance to `StripCanvas`. Disable the controls during export using `busy`.
+6. Test a pale frame and a bold frame with light and dark text as appropriate. Switch themes, regenerate, and compare the saved PNG with the live view. Record the behavior you chose, what you wrote, and any changes you made after the phone test.
+
+### Integrated editor
+
+The supplied `strip-layout.ts` places four photos at the measured workbench width. The canvas uses its photo rectangles and footer boundary, then lays out the caption, stickers, and date at their natural height. The supplied frame/theme presets set the frame and text together. Strawberry Milk is the initial choice. The selected preset is editor state and survives **Keep decorating**. Capturing the live canvas keeps export and preview on the same rendering path.

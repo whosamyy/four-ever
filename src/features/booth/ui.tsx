@@ -17,7 +17,7 @@ export function BoothPage({ title, subtitle, children }: {
 }) {
   return (
     <SafeAreaView style={styles.screen}>
-      <ScrollView contentContainerStyle={styles.scroll}>
+      <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={styles.scroll}>
         <View style={styles.content}>
           {router.canGoBack() && (
             <Pressable accessibilityRole="button" hitSlop={8} onPress={() => router.back()} style={styles.back}>

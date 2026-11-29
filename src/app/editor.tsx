@@ -2,7 +2,7 @@ import { router } from 'expo-router';
 
 import { useBoothSession } from '@/features/booth/session';
 import { BoothButton, BoothPage } from '@/features/booth/ui';
-import StripPreview from '@/features/prototype/strip-preview';
+import StripEditor from '@/features/editor/strip-editor';
 
 export default function EditorScreen() {
   const { photos, setPhotos } = useBoothSession();
@@ -13,9 +13,9 @@ export default function EditorScreen() {
   }
 
   return (
-    <BoothPage title="Strip editor" subtitle={photos.length ? 'Preview and export your four-cut strip.' : 'Take four photos to make a strip.'}>
+    <BoothPage title="Decorate your strip" subtitle={photos.length ? undefined : 'Take four photos to make a strip.'}>
       {photos.length ? (
-        <StripPreview photos={photos} onReset={startOver} />
+        <StripEditor photos={photos} onReset={startOver} />
       ) : (
         <BoothButton label="Open booth" onPress={startOver} />
       )}

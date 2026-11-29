@@ -59,3 +59,36 @@ The student reported that the core workflow worked successfully on a physical iP
 6. Start another session, tap **Back** during the countdown, then wait on Home. Reenter the booth and confirm it starts idle with zero checkmarks. Repeat by backgrounding Expo Go mid-countdown or as a shot fires. Return and verify the session is cancelled, no review opens, and a new session works.
 
 Record which checks passed and any visible errors or timing differences before Milestone 3.
+
+## Milestone 2 · Physical iPhone confirmation
+
+The student reported that Milestone 2 worked successfully on a physical iPhone using Expo Go and approved Milestone 3. No individual checklist results or timing measurements were supplied.
+
+## Milestone 3 · Editor infrastructure
+
+- The live strip updates for caption entry, sticker selection, and the optional date stamp. The editable canvas is captured directly as a temporary PNG. Save and Share use that same file. Returning to edit releases the old capture and preserves the draft.
+- Frame/theme selection and production geometry are pending the student's contribution. The infrastructure ships with one default appearance and a temporary vertical stack. See SPEC.md for file locations and implementation steps.
+- No dependencies were added. Lint, typecheck, and all three existing automated tests passed locally. Metro exported an iOS bundle. Physical iPhone results for this milestone are pending.
+
+### Milestone 3 iPhone checklist
+
+1. Run `npx expo start --go` from the repository root. If LAN mode still fails, use `npx expo start --go --tunnel`. Scan the current QR code in the iPhone Camera app and open in Expo Go.
+2. Open **Home → Enter the booth**, finish a four-shot session, then tap **Continue to strip editor**. Confirm all four photos appear in order on the same screen as the controls.
+3. Type a caption, including a longer caption, and confirm the strip updates while you type. Clear the caption and verify it disappears.
+4. Tap Heart, Star, Bow, and Flower. Confirm each appears on the strip, and tap one again to remove it. Toggle **Date stamp** on and off and check that the displayed date matches the phone.
+5. With a caption, stickers, and date visible, tap **Generate strip**. Compare the PNG preview against the live design. Tap **Save to Photos**, inspect the saved image in Photos, and use **Share strip → Save to Files** to verify the shared file. Look for cropped photos, missing glyphs, clipped captions, and incorrect colors.
+6. Tap **Keep decorating**, verify the existing choices are restored, change the caption, and regenerate. Confirm the new PNG contains the change. Tap **Start over** and verify the booth returns for a new session.
+7. After implementing the geometry and preset controls, repeat with your pastel frames, bold frames, and themes. Check equal spacing, correct photo order, text contrast, and preview/export parity. Record actual outcomes before Milestone 4.
+
+### Milestone 3 · Geometry and preset integration
+
+- Integrated the student-supplied geometry and six presets developed with ChatGPT. Codex kept the supplied geometry function and preset definitions intact, adapted the swatch sizing for the workbench, and connected preset selection to the existing appearance prop. Preset text color also supplies the decorative accent.
+- The canvas measures width through the existing workbench layout callback, uses the supplied photo rectangles, and allows the footer to grow with its contents. Export still captures that canvas. Image loading, temporary PNG cleanup, mounted checks, Photos permission handling, and duplicate-save prevention remain in the original editor flow.
+- Lint, typecheck, four automated tests, and iOS bundling passed locally. The new test checks geometry at two widths. Compact-screen fit and preview/export parity are pending iPhone verification.
+
+### Completed editor iPhone checks
+
+1. Run `npx expo start --go --tunnel` and scan the QR code in the iPhone Camera app. Complete a session, then tap **Continue to strip editor**.
+2. Try **Strawberry Milk**, **Cherry Pop**, and **Classic Film**. Confirm the six options fit within the controls column and the frame, text, and selected checkmark update immediately. Check the photos remain in order and evenly spaced.
+3. On a dark frame, add all four stickers, enable the date, and type a long caption. Generate the strip, save it to Photos, and use **Share strip → Save to Files**. Compare both files against the live design, including all four photos and the full footer. Confirm the Save button shows **Saved to Photos** after a successful save.
+4. Tap **Keep decorating** and confirm the selected preset, caption, stickers, and date are restored. Choose a different preset and regenerate. Confirm the new PNG reflects the change.
