@@ -83,3 +83,34 @@ A generated strip can be saved inside Four Ever independently of iPhone Photos. 
 The repository initializes SQLite lazily and stores ID, relative PNG path, creation timestamp, caption, and theme. It uses a SHA-256 digest of the generated PNG as the primary key, so a byte-identical export only creates one memory. Files live under the app's documents directory. Mutations are serialized, file copies are staged before being published, and the row is inserted after the copy succeeds. Deletion removes the file before removing the row. A missing image remains visible as a removable record. The app keeps temporary editor output available until its current save or export finishes.
 
 Acceptance requires two differently decorated strips to survive force quit and reopen in the same Expo Go project, with correct order and content. Verify independent Photos and Memories saves, repeated-save protection, re-export from detail, and both dismissal and confirmation of deletion.
+
+## Proposed Milestone 5 plan
+
+### 1. Booth controls and reliability
+
+- Add 3, 5, and 10 seconds and Besties, Couples, Silly, Cute, and Random before Start. Default to 3 seconds and Random. Each duration applies before each shot, so the 10-second setting takes about 40 seconds plus capture time. Each named pack has enough distinct prompts for four shots. Random draws from the combined pool without repeats.
+- Pass a snapshot of the choices into the existing capture sequence. Keep awaited shots, progress, and cancellation behavior. Animate each countdown tick and the brief flash with existing animation APIs. Respect Reduce Motion and keep pose directions away from faces and camera controls.
+- Confirm discarding a completed unsaved session when leaving review or starting over in the editor. Preserve fast cancellation while the timer is running. Review back gestures and in-progress exports so an accidental navigation does not discard a draft or invalidate a pending write.
+
+### 2. Decorating and the student collage contribution
+
+- Keep the current preset palette and give the themes distinct exportable motifs. Suggested directions are milk-label dots, bakery scallops, tea leaves, berry stars, pop hearts, and film perforations. Add a small set of optional retro stickers, such as a cherry, postage stamp, and cassette. Keep decoration outside photo focal areas and keep caption and date legible on dark and pale frames.
+- Group frame, caption, sticker, and date controls. Keep a readable preview near the controls, and allow a stacked workbench on narrow screens or at larger text sizes. Check caption focus, scrolling, and keyboard dismissal on the iPhone.
+- The student owns the 2×2 geometry and selection logic. Start with [strip-layout.ts](src/features/strip-layout.ts) and [strip-layout.test.mjs](tests/strip-layout.test.mjs). The current geometry contract returns ordered `photos` rectangles and `footerY` at a measured width. Keep that contract for the collage. Derive cell width from two columns, the horizontal insets, and one column gap. Derive height from the aspect ratio and map photos row-major so shots one and two are on top. Check the cells do not overlap at narrow widths.
+- The student can add a draft layout choice in [strip-editor.tsx](src/features/editor/strip-editor.tsx) and pass it to [strip-canvas.tsx](src/features/editor/strip-canvas.tsx). Reuse the one canvas capture target and its image readiness handlers for both layouts. Preserve the choice across **Keep decorating**. A saved memory remains a flattened PNG, so the collage needs no SQLite schema change.
+
+### 3. Home, branding, and scrapbook
+
+- Give Home a Four Ever wordmark, layered sample strips, punch-card or ticket details, and one clear booth entrance. Use the existing cream, pastel pink, and cherry red palette. Use local artwork and one restrained entrance animation, with static artwork under Reduce Motion.
+- Replace the starter icon, splash configuration, and in-app Expo logo overlay with Four Ever branding. Verify the in-app transition in Expo Go. A standalone iOS app icon and release splash require a native build for verification.
+- Keep the Memories repository and export flow. Refine card hierarchy, caption/date typography, and empty-state details. Check thumbnail cropping, long captions, and error and missing-image states in the same scrapbook layout.
+
+### Filter feasibility and scope
+
+Expo SDK 58 lists Skia as bundled in Expo Go. Color transforms can express grayscale, a warmer color balance, or a low-contrast soft-film look. Expo ImageManipulator exposes geometric operations and encoding, with no documented color-transform API. The narrow Skia feasibility test would process one resized photo into a temporary bitmap, then check that the existing Image-based preview and view capture render that same bitmap on the iPhone. This keeps the export path shared and avoids relying on capture of a live graphics surface. Measure processing latency, memory, output sharpness, and cleanup before testing four photos. Defer production filters until the prototype passes and the student approves the added dependency.
+
+[Expo SDK 58 Skia](https://docs.expo.dev/versions/v58.0.0/sdk/skia/) · [ImageManipulator](https://docs.expo.dev/versions/v58.0.0/sdk/imagemanipulator/) · [View capture](https://docs.expo.dev/versions/v58.0.0/sdk/captureRef/) · [Splash behavior](https://docs.expo.dev/versions/v58.0.0/sdk/splash-screen/)
+
+### Verification gates
+
+Run lint, TypeScript, the automated tests, and iOS bundling after each increment. Extend the capture tests for the selected duration and pack, and use the student's geometry tests for the collage. Review and test Milestone 5 on the physical iPhone before final submission preparation.

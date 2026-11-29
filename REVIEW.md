@@ -113,3 +113,19 @@ The student reported that the customizable strip editor worked successfully on a
 5. Open the iPhone app switcher and swipe Expo Go away to force quit. Reopen the same Four Ever project from the current QR code. Open **Memories** and verify the same two strips and order. Check both full images load.
 6. Open a saved strip, tap **Share strip → Save to Files**, and open the PNG from Files. Re-enable Photos access, tap **Save to Photos** from the saved strip, and confirm the newest image in Photos is the correct strip.
 7. In detail, tap **Delete memory**, then **Cancel** and verify the strip remains. Repeat and confirm **Delete**. Verify the gallery shows only the other memory, even after another force quit and reopen. Remove the last test memory if you want to verify the empty state again. Previously exported copies in Photos and Files should remain.
+
+## Milestone 5 · Planning baseline
+
+- The student approved proceeding to Milestone 5. The approval did not include individual Milestone 4 test results.
+- The existing booth uses a fixed three-second timer and one prompt pool. It already awaits each shutter and cancels on blur or background. The editor uses a measured four-cut canvas for preview and PNG capture, and the preset data currently supplies color and text. The existing gallery and SQLite store can support new visual treatments without a schema change.
+- Home and the launch overlay still use starter branding. The editor workbench is two columns and uses a shared scroll view. Review keyboard behavior, touch targets, larger text sizes, and destructive navigation on the physical iPhone during the polish pass.
+- Baseline lint, typecheck, four automated tests, and iOS bundling passed. The test runner still emits its TypeScript module-format warning. Milestone 5 implementation and its device results are pending.
+
+### Planned iPhone acceptance checks
+
+1. Start Expo Go with `npx expo start --go --tunnel` and scan the current QR code. Verify the Home wordmark, first paint, tap target, and scrolling on the smallest available iPhone. Try larger text and iOS Reduce Motion.
+2. Run a session at each of 3, 5, and 10 seconds. Select different named packs and Random. Verify four distinct prompts per session, one flash and progress update per shot, and automatic review. Cancel a long countdown and background the app during another. Reopen and verify the shutter stays idle until Start.
+3. In the editor, test the darkest and lightest themes, all new sticker types, a long caption, and the date. Verify the keyboard leaves caption editing and export reachable. Compare the live design with the generated, Photos, and shared PNG. Try to back out or start over with unsaved work and test both choices in the confirmation.
+4. After the student adds the collage, repeat export for both layouts. Check photo order, consistent gutters, readable footer, and retention of the layout after **Keep decorating**.
+5. Save one strip in each available layout. Force quit, reopen the same project, and verify order, full-size viewing, saved captions and dates, share, Photos permission independence, and deletion. Use an empty gallery to check the first-capture path when available.
+6. If a filter prototype is approved, compare original, live filtered preview, generated PNG, and the saved image on the same iPhone. Test repeated switching and exporting before enabling filters.

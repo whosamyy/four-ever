@@ -440,3 +440,101 @@ Do not proceed to Milestone 5 until I have tested and approved Milestone 4.
 - The student reported successful Milestone 3 physical iPhone testing in Expo Go and approved Memories.
 - OpenAI Codex (GPT-6 model family, exact variant unavailable) implemented SQLite metadata, persistent PNG copies, digest-based deduplication, the scrapbook and detail screens, and editor save integration. The earlier student-supplied geometry and preset controls remain in use.
 - The first typecheck used stale generated route declarations. After regenerating Expo Router types, lint and typecheck passed. The four existing tests and iOS bundling passed locally. Milestone 4 iPhone outcomes are pending.
+
+## Milestone 5 - Creative polish planning
+
+### Verbatim user prompt
+
+```text
+I approve proceeding to Milestone 5: creative features, user experience, and visual polish for Four Ever.
+
+
+
+I want Four Ever to feel like a real Korean photo booth app that people would genuinely enjoy using with friends, rather than a generic student project.
+
+## 1. Photo Booth Experience
+
+- Allow users to choose a countdown duration of 3, 5, or 10 seconds before starting a session.
+- Add selectable pose packs: Besties, Couples, Silly, Cute, and Random.
+- Include creative and entertaining pose suggestions for each category.
+- Improve countdown animations, camera flash effects, and transitions.
+- Make the camera experience immersive and playful without distracting from the photos.
+
+## 2. Photo Strip Editor
+
+- Improve the six existing frame themes with distinctive decorative details rather than only solid background colors.
+- Expand the sticker collection with cute, nostalgic decorations.
+- Improve the arrangement and usability of the customization controls.
+- Ensure captions, stickers, themes, and date stamps remain readable and visually balanced.
+- Investigate whether simple photo filters, such as black and white, warm vintage, and soft film, can be implemented reliably in Expo Go. Explain the feasibility before implementing them.
+
+I also want to add a 2×2 photo collage layout alongside the existing vertical four-cut strip. Reserve the geometry and layout selection logic for my personal coding contribution. Explain the relevant interfaces and provide implementation guidance, but do not write the final implementation for me.
+
+## 3. Home Screen and Branding
+
+Redesign the home screen to establish a stronger visual identity for Four Ever.
+
+
+
+I want:
+
+- A distinctive Four Ever wordmark.
+- A prominent entrance to the photo booth.
+- Decorative photo strips and vintage photo booth-inspired elements.
+- Cute microcopy and subtle animations.
+- A cohesive cream, pastel pink, and cherry red color palette.
+- A nostalgic, youthful Korean photo booth aesthetic.
+- A custom app icon and splash screen configuration, where supported.
+
+Avoid generic card-heavy layouts, excessive gradients, and designs that look like standard AI-generated templates.
+
+## 4. Memories Gallery
+
+- Make the gallery feel like a personal scrapbook.
+- Improve the presentation of saved strips, captions, and dates.
+- Add thoughtful empty states and small decorative details.
+- Maintain the existing SQLite persistence, deletion, saving, and sharing functionality.
+
+## 5. User Experience and Reliability
+
+Review the entire application for:
+
+- Consistent typography, spacing, colors, and buttons.
+- Safe area handling on iPhones.
+- Small-screen compatibility.
+- Keyboard handling in the editor.
+- Accessible and appropriately sized touch targets.
+- Loading states and helpful error messages.
+- Smooth navigation between the booth, review, editor, and Memories.
+- Prevention of accidental data loss.
+
+## 6. Development Constraints
+
+- Preserve all working functionality from Milestones 1–4.
+- Maintain compatibility with the existing Expo SDK and Expo Go.
+- Avoid unnecessary dependencies and overengineering.
+- Keep the code modular, readable, and easy for me to explain during my oral exam.
+- Prioritize reliability over ambitious features that may introduce bugs.
+- Do not rewrite working components unnecessarily.
+
+## 7. Documentation and Testing
+
+- Update SPEC.md, REVIEW\.md, and prompt_log.md, including this prompt verbatim.
+- Accurately document AI assistance and my personal contributions.
+- Run lint, typecheck, automated tests, and iOS bundling.
+- Provide specific instructions for testing the new features on my physical iPhone.
+- Do not fabricate device testing results.
+- Leave README student-authored content and REFLECTION.md for me to write.
+
+First, inspect the existing implementation and propose a focused Milestone 5 plan. Prioritize the most impactful features and explain any technical limitations before making substantial changes.
+
+
+
+Do not proceed to final submission preparation until I have reviewed and tested Milestone 5.
+```
+
+### Work recorded
+
+- The student approved Milestone 5 and reserved the 2×2 geometry and layout selection for their own implementation. No new student-authored code was reviewed during this planning pass.
+- OpenAI Codex (GPT-6 model family, exact variant unavailable) inspected the repository, researched SDK 58 filtering and splash support, and proposed a plan. No feature code, dependencies, README content, or reflection changed.
+- Baseline lint, typecheck, four automated tests, and iOS bundling passed. No additional physical-device outcomes were reported.
