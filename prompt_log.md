@@ -2204,3 +2204,43 @@ My deadline is December 2. Do not introduce any more major features. Prioritize 
 - The student approved Stage 4 and requested a final polish pass before submission. The student's geometry and validation remain unchanged. The student's current personal README and reflection edits were preserved.
 - Codex reviewed the source for each screen and traced camera, editor, filter, printing, export, and SQLite lifecycles. This pass fixed abandoned camera-file cleanup, adjusted the review and print layouts, and polished editor and native navigation feedback. The README test count was updated.
 - A clean locked install, lint, typecheck, all 23 automated tests, and final iOS bundling passed. The pushed Stage 4 commit passed hosted Actions. A hosted run for the polish changes and final physical iPhone verification remain pending.
+
+## Final submission readiness audit · November 30, 2026
+
+```text
+I approve the final polish pass. Four Ever is now feature-complete, and I do not want to add any more features.
+
+
+
+Please perform one final submission readiness audit against the official Project 3 requirements:\
+[https://www.cs.cmu.edu/\~113/project3.html](https://www.cs.cmu.edu/~113/project3.html)
+
+
+
+Verify:
+
+- All required repository files are present.
+- README.md accurately reflects the final features and 23 automated tests.
+- REFLECTION.md is present.
+- prompt_log.md contains the significant development prompts and accurately documents AI assistance.
+- SPEC.md and REVIEW\.md are complete.
+- My geometry and input validation contributions are accurately documented.
+- GitHub Actions is configured correctly.
+- No credentials or unnecessary generated files are committed.
+
+Preserve my existing README and reflection writing. Do not modify the application unless you identify a critical bug.
+
+
+
+Provide a short list of any remaining submission requirements that I need to complete personally.
+
+
+
+Record this prompt verbatim in prompt_log.md. Do not claim that unverified physical-device tests or hosted CI runs have passed.
+```
+
+### Audit recorded
+
+- Codex checked the official Project 3 instructions, repository contents and history, and public GitHub Actions status. The public polish commit `d5821de` passed hosted CI in run 46367656372. Local lint, typecheck, and all 23 tests passed. This documentation-only entry still needs a run after it is pushed.
+- The README, separate reflection, prompt log, SPEC, REVIEW, test suite, and workflow are present. Expo/React Native and SQLite cover the two technical categories. The log separates the student's geometry and validation from earlier ChatGPT guidance and Codex testing and integration. Exact details of earlier off-workspace chats remain unavailable. No credentials matching the scanned patterns or committed build outputs were found.
+- No application or student-authored prose was edited in this pass. Final iPhone verification and course hand-in are pending. The submission-form link on the assignment page returned a 404 placeholder.
