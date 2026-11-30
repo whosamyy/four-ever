@@ -1,6 +1,7 @@
 import { router } from 'expo-router';
 import type { ReactNode } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { GestureDetector, type Gesture } from 'react-native-gesture-handler';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 export const boothColors = {
@@ -10,30 +11,34 @@ export const boothColors = {
   ink: '#522b35',
 };
 
-export function BoothPage({ title, subtitle, adjustForKeyboard = false, children }: {
+export function BoothPage({ title, subtitle, adjustForKeyboard = false, scrollGesture, children }: {
   title?: string;
   adjustForKeyboard?: boolean;
   subtitle?: string;
+  scrollGesture?: ReturnType<typeof Gesture.Native>;
   children: ReactNode;
 }) {
+  const scroll = (
+    <ScrollView
+      automaticallyAdjustKeyboardInsets={adjustForKeyboard}
+      keyboardDismissMode={adjustForKeyboard ? 'on-drag' : 'none'}
+      keyboardShouldPersistTaps="handled"
+      contentContainerStyle={styles.scroll}>
+      <View style={styles.content}>
+        {router.canGoBack() && (
+          <Pressable accessibilityRole="button" hitSlop={8} onPress={() => router.back()} style={styles.back}>
+            <Text style={styles.backText}>‹ Back</Text>
+          </Pressable>
+        )}
+        {title && <Text accessibilityRole="header" style={styles.title}>{title}</Text>}
+        {subtitle && <Text style={styles.subtitle}>{subtitle}</Text>}
+        {children}
+      </View>
+    </ScrollView>
+  );
   return (
     <SafeAreaView style={styles.screen}>
-      <ScrollView
-        automaticallyAdjustKeyboardInsets={adjustForKeyboard}
-        keyboardDismissMode={adjustForKeyboard ? 'on-drag' : 'none'}
-        keyboardShouldPersistTaps="handled"
-        contentContainerStyle={styles.scroll}>
-        <View style={styles.content}>
-          {router.canGoBack() && (
-            <Pressable accessibilityRole="button" hitSlop={8} onPress={() => router.back()} style={styles.back}>
-              <Text style={styles.backText}>‹ Back</Text>
-            </Pressable>
-          )}
-          {title && <Text accessibilityRole="header" style={styles.title}>{title}</Text>}
-          {subtitle && <Text style={styles.subtitle}>{subtitle}</Text>}
-          {children}
-        </View>
-      </ScrollView>
+      {scrollGesture ? <GestureDetector gesture={scrollGesture}>{scroll}</GestureDetector> : scroll}
     </SafeAreaView>
   );
 }

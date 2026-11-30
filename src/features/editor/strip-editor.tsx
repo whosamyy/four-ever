@@ -1,7 +1,9 @@
 import { useCallback, useEffect, useRef, useState, type ElementRef } from 'react';
-import { Image, Linking, Platform, Pressable, StyleSheet, Switch, Text, TextInput, useWindowDimensions, View } from 'react-native';
-import { useReducedMotion } from 'react-native-reanimated';
+import { Image, Linking, Platform, Pressable, StyleSheet, Switch, Text, TextInput, View } from 'react-native';
+import type { Gesture } from 'react-native-gesture-handler';
+import { useReducedMotion, useSharedValue } from 'react-native-reanimated';
 import { captureRef, releaseCapture } from 'react-native-view-shot';
+import { runOnUISync } from 'react-native-worklets';
 
 import { PHOTO_COUNT } from '@/features/booth/capture-session';
 import { useDiscardSession } from '@/features/booth/use-discard-session';
@@ -12,6 +14,9 @@ import { PresetControls, presets, type Preset } from '@/features/preset-controls
 import type { LayoutMode } from '@/features/strip-layout';
 
 import { isCanvasMeasured } from './canvas-measurement';
+import {
+  canCaptureDecorations, duplicateDecoration, fitDecoration, moveDecorationLayer, type DecorationTransform,
+} from './decoration-transform';
 import FilterControls from './filter-controls';
 import LayoutControls from './layout-controls';
 import {
@@ -31,18 +36,20 @@ const editorTabs = ['Themes', 'Layout', 'Filters', 'Stickers', 'Text'] as const;
 type Props = {
   photos: string[];
   onReset: () => void;
+  scrollGesture: ReturnType<typeof Gesture.Native>;
 };
 
-export default function StripEditor({ photos, onReset }: Props) {
+export default function StripEditor({ photos, onReset, scrollGesture }: Props) {
   const reduceMotion = useReducedMotion();
   const [printing, setPrinting] = useState(false);
   const finishPrinting = useCallback(() => setPrinting(false), []);
-  const viewport = useWindowDimensions();
-  const stackControls = viewport.width < 365 || viewport.fontScale >= 1.3;
   const strip = useRef<ElementRef<typeof View>>(null);
   const captureUri = useRef<string | null>(null);
   const mounted = useRef(false);
   const nextStickerId = useRef(0);
+  const stickerActivity = useSharedValue(0);
+  const captureLocked = useSharedValue(false);
+  const [stickerMoving, setStickerMoving] = useState(false);
   const [details, setDetails] = useState<StripDetails>({ caption: '', stickers: [], showDate: false });
   const [tab, setTab] = useState<(typeof editorTabs)[number]>('Themes');
   const [activeStickerId, setActiveStickerId] = useState<number>();
@@ -80,13 +87,13 @@ export default function StripEditor({ photos, onReset }: Props) {
   const [showSettings, setShowSettings] = useState(false);
   const [lastSavedDesign, setLastSavedDesign] = useState<string>();
   const designKey = JSON.stringify([selectedPreset.name, selectedLayout, filterChoice.id, filterChoice.intensity, details]);
-  useDiscardSession(designKey !== lastSavedDesign, busy);
+  useDiscardSession(designKey !== lastSavedDesign, busy || stickerMoving);
 
   const decorationKey = selectedPreset.decoration;
   const requiredDecorations = [`${decorationKey}:mark`, ...details.stickers.map(({ id }) => `sticker-${id}`)];
   if (appearance.decoration.pattern) requiredDecorations.push(`${decorationKey}:pattern`);
   if (appearance.decoration.cornerMark) requiredDecorations.push(`${decorationKey}:corner`);
-  const readyToGenerate = isCanvasMeasured(stripSize, canvasRevision)
+  const readyToGenerate = !stickerMoving && isCanvasMeasured(stripSize, canvasRevision)
     && selectedPhotos?.length === PHOTO_COUNT
     && selectedPhotos.every((uri) => loadedPhotos[photoLoadKey]?.includes(uri))
     && requiredDecorations.every((key) => loadedDecorations.includes(key));
@@ -99,10 +106,10 @@ export default function StripEditor({ photos, onReset }: Props) {
     };
   }, []);
 
-  function remeasureCanvas() {
+  const remeasureCanvas = useCallback(() => {
     latestCanvasRevision.current += 1;
     setCanvasRevision(latestCanvasRevision.current);
-  }
+  }, []);
 
   function updateFilter(selection: FilterSelection, retry = false) {
     if (operationInFlight.current) return;
@@ -155,36 +162,74 @@ export default function StripEditor({ photos, onReset }: Props) {
   }
 
   function addSticker(artwork: StickerId) {
-    if (operationInFlight.current) return;
+    if (operationInFlight.current || stickerMoving) return;
     remeasureCanvas();
     const id = ++nextStickerId.current;
+    const offset = ((id - 1) % 5) * 0.04;
     setDetails((current) => ({
       ...current,
-      stickers: [...current.stickers, { id, artwork, position: null, size: 'Small', tilt: 0 }],
+      stickers: [...current.stickers, { id, artwork, x: 0.38 + offset, y: 0.38 + offset, scale: 0.22, rotation: 0 }],
     }));
     setActiveStickerId(id);
   }
 
-  function updateSticker(update: StickerUpdate) {
-    if (operationInFlight.current || !activeSticker) return;
-    remeasureCanvas();
-    // Moving between the footer and the overlay remounts that image.
-    if (update.position !== undefined && !!update.position !== !!activeSticker.position) {
-      setLoadedDecorations((loaded) => loaded.filter((key) => key !== `sticker-${activeSticker.id}`));
+  const selectSticker = useCallback((id?: number) => {
+    if (operationInFlight.current) return;
+    setActiveStickerId(id);
+    if (id !== undefined) setTab('Stickers');
+  }, []);
+
+  const beginStickerMove = useCallback((id: number) => {
+    setStickerMoving(true);
+    selectSticker(id);
+  }, [selectSticker]);
+
+  const finishStickerMove = useCallback((id: number, transform: DecorationTransform) => {
+    if (mounted.current) {
+      remeasureCanvas();
+      setDetails((current) => ({
+        ...current, stickers: current.stickers.map((item) => item.id === id ? { ...item, ...transform } : item),
+      }));
+      setStickerMoving(false);
     }
+    // Keep the native gate closed until the new measurement revision has been requested.
+    stickerActivity.set(0);
+  }, [remeasureCanvas, stickerActivity]);
+
+  function updateSticker(update: StickerUpdate) {
+    if (operationInFlight.current || stickerMoving || !activeSticker || !isCanvasMeasured(stripSize, canvasRevision)) return;
+    const { transform } = fitDecoration(stripSize.width, stripSize.height, { ...activeSticker, ...update });
+    remeasureCanvas();
     setDetails((current) => ({
       ...current,
-      stickers: current.stickers.map((item) => item.id === activeSticker.id ? { ...item, ...update } : item),
+      stickers: current.stickers.map((item) => item.id === activeSticker.id ? { ...item, ...transform } : item),
+    }));
+  }
+
+  function duplicateSticker() {
+    if (operationInFlight.current || stickerMoving || !activeSticker) return;
+    const id = ++nextStickerId.current;
+    remeasureCanvas();
+    setDetails((current) => ({ ...current, stickers: duplicateDecoration(current.stickers, activeSticker, id) }));
+    setActiveStickerId(id);
+  }
+
+  function changeStickerLayer(direction: -1 | 1) {
+    if (operationInFlight.current || stickerMoving || !activeSticker) return;
+    remeasureCanvas();
+    setDetails((current) => ({
+      ...current, stickers: moveDecorationLayer(current.stickers, activeSticker.id, direction),
     }));
   }
 
   function removeSticker() {
-    if (operationInFlight.current || !activeSticker) return;
+    if (operationInFlight.current || stickerMoving || !activeSticker) return;
     remeasureCanvas();
-    const remaining = details.stickers.filter(({ id }) => id !== activeSticker.id);
-    setDetails((current) => ({ ...current, stickers: remaining }));
+    setDetails((current) => ({
+      ...current, stickers: current.stickers.filter(({ id }) => id !== activeSticker.id),
+    }));
     setLoadedDecorations((loaded) => loaded.filter((key) => key !== `sticker-${activeSticker.id}`));
-    setActiveStickerId(remaining.at(-1)?.id);
+    setActiveStickerId(undefined);
   }
 
   function editStrip() {
@@ -218,25 +263,40 @@ export default function StripEditor({ photos, onReset }: Props) {
     }
   }
 
-  function generateStrip() {
+  async function generateStrip() {
     const target = strip.current;
-    if (!target || !readyToGenerate || !isCanvasMeasured(stripSize, latestCanvasRevision.current)
+    const latestRevision = latestCanvasRevision.current;
+    if (!target || operationInFlight.current || !readyToGenerate || !isCanvasMeasured(stripSize, latestRevision)
       || filterRevision.current !== filterChoice.revision) return;
-    return run(async () => {
-      const uri = await captureRef(target, { format: 'png', result: 'tmpfile' });
-      if (!mounted.current) {
-        releaseCapture(uri);
-        return;
-      }
-      if (!isCanvasMeasured(stripSize, latestCanvasRevision.current)
-        || filterRevision.current !== filterChoice.revision) {
-        releaseCapture(uri);
-        throw new Error('Canvas layout changed during capture');
-      }
-      captureUri.current = uri;
-      setOutput({ uri, aspectRatio: stripSize.width / stripSize.height });
-      if (!reduceMotion) setPrinting(true);
-    }, 'Could not generate the strip. Try again.');
+
+    const measuredRevision = stripSize.revision;
+    const locked = Platform.OS === 'web' || runOnUISync(() => {
+      'worklet';
+      if (captureLocked.get() || !canCaptureDecorations(stickerActivity.get(), measuredRevision, latestRevision)) return false;
+      captureLocked.set(true);
+      return true;
+    });
+    if (!locked) return;
+
+    try {
+      await run(async () => {
+        const uri = await captureRef(target, { format: 'png', result: 'tmpfile' });
+        if (!mounted.current) {
+          releaseCapture(uri);
+          return;
+        }
+        if (!isCanvasMeasured(stripSize, latestCanvasRevision.current)
+          || filterRevision.current !== filterChoice.revision) {
+          releaseCapture(uri);
+          throw new Error('Canvas layout changed during capture');
+        }
+        captureUri.current = uri;
+        setOutput({ uri, aspectRatio: stripSize.width / stripSize.height });
+        if (!reduceMotion) setPrinting(true);
+      }, 'Could not generate the strip. Try again.');
+    } finally {
+      if (Platform.OS !== 'web') captureLocked.set(false);
+    }
   }
 
   function saveStrip() {
@@ -274,6 +334,8 @@ export default function StripEditor({ photos, onReset }: Props) {
     }, 'Could not open the share sheet. Try again.');
   }
 
+  const controlsDisabled = busy || stickerMoving;
+
   return (
     <>
       {output ? (
@@ -302,8 +364,8 @@ export default function StripEditor({ photos, onReset }: Props) {
               <Pressable
                 key={option}
                 accessibilityRole="tab"
-                accessibilityState={{ selected: option === tab, disabled: busy }}
-                disabled={busy}
+                accessibilityState={{ selected: option === tab, disabled: controlsDisabled }}
+                disabled={controlsDisabled}
                 onPress={() => {
                   setTab(option);
                   if (option === 'Filters') setLoadFilters(true);
@@ -313,11 +375,11 @@ export default function StripEditor({ photos, onReset }: Props) {
               </Pressable>
             ))}
           </View>
-          {tab === 'Themes' && <PresetControls selected={selectedPreset} onSelect={selectPreset} disabled={busy} />}
+          {tab === 'Themes' && <PresetControls selected={selectedPreset} onSelect={selectPreset} disabled={controlsDisabled} />}
           {tab === 'Filters' && (
             <FilterControls
               thumbnails={thumbnails}
-              selection={filterChoice} disabled={busy} onSelect={selectFilter}
+              selection={filterChoice} disabled={controlsDisabled} onSelect={selectFilter}
               onIntensity={(value) => updateFilter({ id: filterChoice.id, intensity: normalizeFilterIntensity(value) })}
               onReset={() => updateFilter(defaultFilterSelection)}
             />
@@ -326,8 +388,8 @@ export default function StripEditor({ photos, onReset }: Props) {
             filterBatch?.failed ? (
               <>
                 <Text accessibilityRole="alert" style={styles.message}>Could not prepare {filterLabel}.</Text>
-                <BoothButton label="Retry filter" secondary disabled={busy} onPress={() => updateFilter(filterChoice, true)} />
-                <BoothButton label="Use original photos" secondary disabled={busy} onPress={() => selectFilter('original')} />
+                <BoothButton label="Retry filter" secondary disabled={controlsDisabled} onPress={() => updateFilter(filterChoice, true)} />
+                <BoothButton label="Use original photos" secondary disabled={controlsDisabled} onPress={() => selectFilter('original')} />
               </>
             ) : (
               <Text accessibilityLiveRegion="polite" style={styles.message}>Preparing {filterLabel}…</Text>
@@ -336,89 +398,93 @@ export default function StripEditor({ photos, onReset }: Props) {
           {tab === 'Stickers' && (
             <StickerControls
               packId={stickerPack}
-              disabled={busy}
+              disabled={controlsDisabled}
               onSelectPack={setStickerPack}
               onAddSticker={addSticker}
             />
           )}
-          {tab === 'Layout' && <LayoutControls selected={selectedLayout} disabled={busy} onSelect={selectLayout} />}
-          <View style={[styles.workbench, (tab === 'Themes' || tab === 'Layout' || tab === 'Filters') && styles.centered, stackControls && styles.stacked]}>
-            <View
-              style={[styles.stripColumn, stackControls && styles.stackedPreview]}
-              onLayout={({ nativeEvent: { layout: { width } } }) => {
-                recordStripWidth(width);
-              }}>
-              <StripCanvas
-                photos={canvasPhotos}
-                photoLoadKey={photoLoadKey}
-                width={stripSize.width}
-                height={stripSize.height}
-                layoutMode={selectedLayout}
-                measurementKey={`${canvasRevision}:${stripSize.width}`}
-                onMeasure={recordCanvasSize}
-                details={details}
-                dateLabel={dateLabel}
-                appearance={appearance}
-                captureTarget={strip}
-                onPhotoLoad={recordPhotoLoad}
-                onPhotoError={() => setMessage('A photo could not load. Start over to try again.')}
-                decorationKey={decorationKey}
-                onDecorationLoad={(key) => setLoadedDecorations((loaded) => loaded.includes(key) ? loaded : [...loaded, key])}
-                onDecorationError={() => setMessage('A decoration could not load. Try choosing another theme or sticker.')}
-              />
-            </View>
-            {tab === 'Stickers' && (
-              <View style={[styles.controls, stackControls && styles.stackedControls]}>
-                <StickerInspector
-                  stickers={details.stickers}
-                  active={activeSticker}
-                  disabled={busy}
-                  onSelect={setActiveStickerId}
-                  onUpdate={updateSticker}
-                  onRemove={removeSticker}
-                />
-              </View>
-            )}
-            {tab === 'Text' && (
-              <View style={[styles.controls, stackControls && styles.stackedControls]}>
-                <Text style={styles.heading}>Caption</Text>
-                <TextInput
-                  accessibilityLabel="Caption"
-                  placeholder="Write a little note"
-                  placeholderTextColor="#795862"
-                  value={details.caption}
-                  maxLength={48}
-                  multiline
-                  editable={!busy}
-                  onChangeText={(caption) => {
-                    if (operationInFlight.current) return;
-                    remeasureCanvas();
-                    setDetails((current) => ({ ...current, caption }));
-                  }}
-                  style={styles.captionInput}
-                />
-                <View style={styles.dateControl}>
-                  <Text style={styles.heading}>Date stamp</Text>
-                  <Switch
-                    accessibilityLabel="Date stamp"
-                    value={details.showDate}
-                    disabled={busy}
-                    trackColor={{ true: boothColors.cherry }}
-                    onValueChange={(showDate) => {
-                      if (operationInFlight.current) return;
-                      remeasureCanvas();
-                      setDetails((current) => ({ ...current, showDate }));
-                    }}
-                  />
-                </View>
-              </View>
-            )}
-          </View>
+          {tab === 'Layout' && <LayoutControls selected={selectedLayout} disabled={controlsDisabled} onSelect={selectLayout} />}
           <BoothButton
             label={busy ? 'Generating…' : 'Generate strip'}
-            disabled={busy || !readyToGenerate}
+            disabled={controlsDisabled || !readyToGenerate}
             onPress={generateStrip}
           />
+          <View
+            style={[styles.stripColumn, selectedLayout === 'collage' && styles.collageColumn]}
+            onLayout={({ nativeEvent: { layout: { width } } }) => recordStripWidth(width)}>
+            <StripCanvas
+              photos={canvasPhotos}
+              photoLoadKey={photoLoadKey}
+              width={stripSize.width}
+              height={stripSize.height}
+              layoutMode={selectedLayout}
+              measurementKey={`${canvasRevision}:${stripSize.width}`}
+              onMeasure={recordCanvasSize}
+              details={details}
+              dateLabel={dateLabel}
+              appearance={appearance}
+              captureTarget={strip}
+              onPhotoLoad={recordPhotoLoad}
+              onPhotoError={() => setMessage('A photo could not load. Start over to try again.')}
+              decorationKey={decorationKey}
+              onDecorationLoad={(key) => setLoadedDecorations((loaded) => loaded.includes(key) ? loaded : [...loaded, key])}
+              onDecorationError={() => setMessage('A decoration could not load. Try choosing another theme or sticker.')}
+              outlinedStickerId={tab === 'Stickers' && !stickerMoving ? activeStickerId : undefined}
+              interaction={Platform.OS !== 'web' ? {
+                activity: stickerActivity, captureLocked, scrollGesture,
+                disabled: tab !== 'Stickers' || busy || !selectedPhotos || !isCanvasMeasured(stripSize, canvasRevision),
+                onBegin: beginStickerMove, onFinish: finishStickerMove, onSelect: selectSticker,
+              } : undefined}
+            />
+          </View>
+          {tab === 'Stickers' && (
+            <View style={styles.controls}>
+              <StickerInspector
+                stickers={details.stickers}
+                active={activeSticker}
+                disabled={controlsDisabled || !isCanvasMeasured(stripSize, canvasRevision)}
+                onSelect={selectSticker}
+                onUpdate={updateSticker}
+                onRemove={removeSticker}
+                onDuplicate={duplicateSticker}
+                onLayer={changeStickerLayer}
+              />
+            </View>
+          )}
+          {tab === 'Text' && (
+            <View style={styles.controls}>
+              <Text style={styles.heading}>Caption</Text>
+              <TextInput
+                accessibilityLabel="Caption"
+                placeholder="Write a little note"
+                placeholderTextColor="#795862"
+                value={details.caption}
+                maxLength={48}
+                multiline
+                editable={!controlsDisabled}
+                onChangeText={(caption) => {
+                  if (operationInFlight.current) return;
+                  remeasureCanvas();
+                  setDetails((current) => ({ ...current, caption }));
+                }}
+                style={styles.captionInput}
+              />
+              <View style={styles.dateControl}>
+                <Text style={styles.heading}>Date stamp</Text>
+                <Switch
+                  accessibilityLabel="Date stamp"
+                  value={details.showDate}
+                  disabled={controlsDisabled}
+                  trackColor={{ true: boothColors.cherry }}
+                  onValueChange={(showDate) => {
+                    if (operationInFlight.current) return;
+                    remeasureCanvas();
+                    setDetails((current) => ({ ...current, showDate }));
+                  }}
+                />
+              </View>
+            </View>
+          )}
         </>
       )}
       {output && printing && <PrintReveal output={output} onFinish={finishPrinting} />}
@@ -431,19 +497,15 @@ export default function StripEditor({ photos, onReset }: Props) {
           onPress={() => run(() => Linking.openSettings(), 'Could not open Settings.')}
         />
       )}
-      <BoothButton label="Start over" secondary disabled={busy} onPress={onReset} />
+      <BoothButton label="Start over" secondary disabled={controlsDisabled} onPress={onReset} />
     </>
   );
 }
 
 const styles = StyleSheet.create({
-  workbench: { flexDirection: 'row', alignItems: 'flex-start', gap: 12 },
-  centered: { justifyContent: 'center' },
-  stacked: { flexDirection: 'column', alignItems: 'center' },
-  stackedPreview: { width: '54%', maxWidth: 235 },
-  stackedControls: { flex: 0, width: '100%' },
-  stripColumn: { width: '56%', borderRadius: 4, boxShadow: '0 3px 10px #522b3526' },
-  controls: { flex: 1, minWidth: 0, gap: 8, padding: 7, borderRadius: 14, backgroundColor: boothColors.pink },
+  stripColumn: { alignSelf: 'center', width: '62%', maxWidth: 245, borderRadius: 4, boxShadow: '0 3px 10px #522b3526' },
+  collageColumn: { width: '82%', maxWidth: 340 },
+  controls: { gap: 8, padding: 7, borderRadius: 14, backgroundColor: boothColors.pink },
   tabRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
   tab: { flexGrow: 1, flexBasis: 54, minHeight: 44, justifyContent: 'center', borderRadius: 12, backgroundColor: boothColors.pink },
   activeTab: { backgroundColor: boothColors.cherry },

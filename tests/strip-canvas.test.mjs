@@ -4,7 +4,7 @@ import { createRequire } from 'node:module';
 import { test } from 'node:test';
 import ts from 'typescript';
 
-import * as placement from '../src/features/editor/sticker-placement.ts';
+import * as transforms from '../src/features/editor/decoration-transform.ts';
 import * as geometry from '../src/features/strip-layout.ts';
 
 const require = createRequire(import.meta.url);
@@ -16,7 +16,7 @@ function loadCanvasModule(path, dependencies = {}) {
     compilerOptions: { module: ts.ModuleKind.CommonJS, jsx: ts.JsxEmit.ReactJSX },
   });
   const native = {
-    Image: 'Image', Text: 'Text', View: 'View',
+    Image: 'Image', Text: 'Text', View: 'View', Pressable: 'Pressable',
     StyleSheet: { absoluteFill: {}, create: (styles) => styles, hairlineWidth: 1 },
   };
   const module = { exports: {} };
@@ -43,14 +43,14 @@ test('both canvases render the same four photos in order with every theme and st
   const art = loadCanvasModule('src/features/editor/strip-design.ts');
   const { presets } = loadCanvasModule('src/features/preset-controls.tsx', { './editor/strip-design': art });
   const { default: StripCanvas } = loadCanvasModule('src/features/editor/strip-canvas.tsx', {
-    '@/features/strip-layout': geometry, './sticker-placement': placement, './strip-design': art,
+    '@/features/strip-layout': geometry, './decoration-transform': transforms, './interactive-decoration': 'InteractiveDecoration', './strip-design': art,
   });
   const photos = ['shot-one', 'shot-two', 'shot-three', 'shot-four'];
   const caption = 'A long caption to wrap in the footer with art';
   const dateLabel = '11/29/2026';
   const stickers = art.stickers.map(({ id }, index) => ({
-    id: index + 1, artwork: id, size: 'Large', tilt: 15,
-    position: placement.stickerPositions[index] ?? null,
+    id: index + 1, artwork: id, scale: 0.35, rotation: 15,
+    x: index / 26, y: 1 - index / 26,
   }));
   assert.equal(presets.length, 15);
   assert.equal(stickers.length, 26);
@@ -62,14 +62,24 @@ test('both canvases render the same four photos in order with every theme and st
       const loaded = [];
       const width = 191;
       const geometryResult = geometry.getStripLayout(width, decoration.filmRail ? 16 : 11, 7, 1.5, 60, layoutMode);
-      const nodes = descend(StripCanvas({
+      const captureTarget = { current: null };
+      const canvas = StripCanvas({
         photos, width, height: geometryResult.footerY + 100, layoutMode,
         appearance: { frameColor: color, inkColor: textColor, decoration },
         details: { caption, showDate: true, stickers }, dateLabel,
         decorationKey: theme, measurementKey: 'test',
         onDecorationLoad: (id) => loaded.push(id),
         onPhotoLoad: () => {}, onMeasure: () => {},
-      }));
+        captureTarget, outlinedStickerId: stickers[0].id, interaction: { disabled: false },
+      });
+      const capture = canvas.props.children[0];
+      const outline = canvas.props.children[1];
+      assert.equal(capture.props.ref, captureTarget);
+      const nodes = descend(capture);
+      assert.ok(outline.props.style[0].borderWidth);
+      assert.ok(!nodes.includes(outline));
+      const renderedStickers = nodes.filter(({ type }) => type === 'InteractiveDecoration');
+      assert.deepEqual(renderedStickers.map(({ props }) => props.transform), stickers);
       const photoNodes = nodes.filter(({ props }) => /^Photo [1-4]$/.test(props.accessibilityLabel ?? ''));
       assert.deepEqual(photoNodes.map(({ props }) => props.source.uri), photos);
       assert.deepEqual(photoNodes.map(({ props }) => props.accessibilityLabel), ['Photo 1', 'Photo 2', 'Photo 3', 'Photo 4']);
@@ -91,8 +101,6 @@ test('both canvases render the same four photos in order with every theme and st
       assert.deepEqual(loaded.sort(), expectedAssets.sort());
       const captionNode = nodes.find(({ props }) => props.children === caption);
       assert.equal(captionNode?.props.style[0].maxWidth, '100%');
-      const stickerTray = nodes.find(({ props }) => props.style?.flexWrap === 'wrap');
-      assert.equal(stickerTray?.props.style.width, '100%');
       assert.ok(nodes.some(({ props }) => props.children === dateLabel));
       if (decoration.filmRail) {
         const rails = nodes.filter(({ props }) => props.style?.[0]?.left === 5);

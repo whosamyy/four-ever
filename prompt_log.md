@@ -1798,3 +1798,134 @@ Provide iPhone testing instructions and pause before implementing freely draggab
 
 - The student confirmed the Classic B&W prototype on their physical iPhone and approved the full collection. The student's existing geometry and validation continue to define both layouts.
 - Codex expanded the Skia pipeline and editor controls and added filter tests. Lint, typecheck, all 16 automated tests, iOS bundling, and a separate ten-output CanvasKit smoke test passed. The expanded collection has no reported physical-device result yet.
+
+## Stage 3 interactive stickers approval · November 30, 2026
+
+```text
+I approve proceeding to Stage 3: freely draggable stickers and interactive photo strip decorating.
+
+
+
+I want the decorating experience to feel similar to Instagram Stories or a cute digital scrapbook, where users can freely personalize their photo strips instead of being restricted to preset sticker positions.
+
+## Sticker interactions
+
+Reuse all 26 existing illustrated stickers.
+
+
+
+Allow users to:
+
+- Tap a sticker to add it to the photo strip.
+- Drag stickers anywhere within the strip using their fingers.
+- Place stickers directly over photos, borders, and the footer.
+- Pinch to resize stickers.
+- Rotate stickers using two-finger gestures or intuitive rotation controls.
+- Tap a sticker to select it.
+- Tap outside a sticker to deselect it.
+- Duplicate and delete individual stickers.
+- Bring stickers forward or send them backward.
+- Add multiple copies of the same sticker.
+
+Make dragging smooth and responsive, without noticeable lag or sudden jumps.
+
+## Selected sticker controls
+
+When a sticker is selected, display a subtle selection outline and intuitive editing controls.
+
+
+
+Include:
+
+- Delete
+- Duplicate
+- Resize
+- Rotate
+- Layer ordering
+
+Selection outlines, handles, and editing controls must never appear in the exported PNG.
+
+
+
+Keep the existing preset positioning controls as an optional alternative if they remain useful.
+
+## Editor design
+
+The current editor layout may be too cramped for freely dragging stickers.
+
+
+
+If necessary, improve the editor layout by:
+
+- Making the photo strip preview larger.
+- Moving customization controls below the canvas.
+- Using a compact tab bar for Themes, Layout, Filters, Stickers, and Text.
+- Displaying sticker thumbnails in a horizontally scrollable panel.
+- Keeping the Generate button easily accessible.
+
+Maintain the cute, nostalgic Four Ever aesthetic. I want the editor to feel playful and intuitive, not like a complicated professional editing tool.
+
+## Technical requirements
+
+- Inspect the existing gesture-handling dependencies before adding new ones.
+- Maintain compatibility with Expo SDK 58 and Expo Go.
+- Store sticker positions as normalized coordinates relative to the actual canvas.
+- Preserve each sticker's unique ID, position, scale, rotation, and layer order.
+- Support both Classic Strip and 2×2 Collage.
+- Handle canvas resizing and layout changes correctly.
+- Prevent stickers from becoming inaccessible outside the canvas.
+- Resolve conflicts between dragging stickers and scrolling the editor.
+- Ensure transformed stickers appear identically in the live preview and exported PNG.
+- Wait until active gestures and layout updates have finished before exporting.
+- Preserve sticker transformations when tapping Keep decorating.
+- Include all sticker transformations in unsaved-change detection.
+
+Design the transformation system so it can later be reused for freely movable text elements in Stage 4.
+
+## Preserve existing functionality
+
+Do not break:
+
+- All 15 decorative themes.
+- All 26 illustrated stickers.
+- All ten photo filters and the intensity slider.
+- Both photo layouts.
+- My existing getStripLayout geometry and validation.
+- Animated printing.
+- Photo capture and countdown settings.
+- Captions and date stamps.
+- PNG export, saving, and sharing.
+- SQLite Memories persistence.
+
+## Testing
+
+Add meaningful automated tests covering:
+
+- Normalized sticker coordinates.
+- Movement and canvas boundaries.
+- Resizing and rotation.
+- Layer ordering.
+- Duplicate sticker IDs.
+- Switching between layouts.
+- Preservation of sticker transformations.
+- Export readiness.
+
+Run lint, typecheck, all automated tests, and iOS bundling.
+
+
+
+Update SPEC.md, REVIEW\.md, and prompt_log.md, including this prompt verbatim.
+
+
+
+First inspect the existing architecture and identify any technical risks. Then implement the interactive sticker system using the simplest reliable approach.
+
+
+
+Provide detailed physical iPhone testing instructions. Pause before Stage 4, expanded text customization, until I approve the sticker implementation.
+```
+
+### Work recorded
+
+- The student approved the interactive sticker stage and reserved Stage 4 for a later approval. The student-authored geometry and input validation remain unchanged.
+- Codex implemented the free-position draft model, native drag and pinch, inspector, export lock, and regression tests. Lint, typecheck, 19 automated tests, and iOS bundling passed. Device gesture behavior and native PNG parity are pending the student's iPhone test.

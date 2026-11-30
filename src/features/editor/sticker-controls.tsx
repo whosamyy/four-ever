@@ -2,7 +2,8 @@ import { Image, Pressable, ScrollView, StyleSheet, Text, View } from 'react-nati
 
 import { boothColors } from '@/features/booth/ui';
 
-import { stickerPositions, stickerSizes, stickerTilts, type StickerSize } from './sticker-placement';
+import { clamp, type DecorationTransform } from './decoration-transform';
+import { stickerPositions } from './sticker-placement';
 import { stickerArtwork, stickerPacks, type PlacedSticker, type StickerId } from './strip-design';
 
 export type StickerPackId = (typeof stickerPacks)[number]['id'];
@@ -42,7 +43,7 @@ export function StickerControls({ packId, disabled, onSelectPack, onAddSticker }
   );
 }
 
-export type StickerUpdate = Partial<Pick<PlacedSticker, 'position' | 'size' | 'tilt'>>;
+export type StickerUpdate = Partial<DecorationTransform>;
 
 type InspectorProps = {
   stickers: PlacedSticker[];
@@ -51,10 +52,13 @@ type InspectorProps = {
   onSelect: (id: number) => void;
   onUpdate: (update: StickerUpdate) => void;
   onRemove: () => void;
+  onDuplicate: () => void;
+  onLayer: (direction: -1 | 1) => void;
 };
 
-export function StickerInspector({ stickers, active, disabled, onSelect, onUpdate, onRemove }: InspectorProps) {
-  if (!active) return <Text style={styles.text}>Tap a sticker to add it. Then choose where it goes.</Text>;
+export function StickerInspector({ stickers, active, disabled, onSelect, onUpdate, onRemove, onDuplicate, onLayer }: InspectorProps) {
+  const layer = stickers.findIndex(({ id }) => id === active?.id);
+  if (!stickers.length) return <Text style={styles.text}>Pick a sticker to start decorating.</Text>;
 
   return (
     <View style={styles.group}>
@@ -65,40 +69,35 @@ export function StickerInspector({ stickers, active, disabled, onSelect, onUpdat
             key={id}
             accessibilityRole="button"
             accessibilityLabel={`Select ${stickerArtwork[artwork].label}, sticker ${index + 1}`}
-            accessibilityState={{ selected: active.id === id, disabled }}
+            accessibilityState={{ selected: active?.id === id, disabled }}
             onPress={() => onSelect(id)}
             disabled={disabled}
-            style={[styles.artButton, active.id === id && styles.activeArt]}>
+            style={[styles.artButton, active?.id === id && styles.activeArt]}>
             <Image accessible={false} source={stickerArtwork[artwork].source} style={styles.art} />
           </Pressable>
         ))}
       </ScrollView>
-      <Text style={styles.heading}>Place</Text>
-      <View style={styles.options}>
-        <Choice label="Footer" selected={!active.position} disabled={disabled} onPress={() => onUpdate({ position: null })} />
-        {stickerPositions.map((position) => {
-          const occupied = stickers.some((sticker) => sticker.id !== active.id && sticker.position?.id === position.id);
-          return (
-            <Choice key={position.id} label={position.label} selected={active.position?.id === position.id}
-              disabled={disabled || occupied} onPress={() => onUpdate({ position })} />
-          );
-        })}
-      </View>
-      <Text style={styles.heading}>Size</Text>
-      <View style={styles.options}>
-        {(Object.keys(stickerSizes) as StickerSize[]).map((size) => (
-          <Choice key={size} label={size} selected={active.size === size} disabled={disabled}
-            onPress={() => onUpdate({ size })} />
-        ))}
-      </View>
-      <Text style={styles.heading}>Tilt</Text>
-      <View style={styles.options}>
-        {stickerTilts.map((tilt) => (
-          <Choice key={tilt} label={tilt === 0 ? 'Straight' : tilt < 0 ? 'Left' : 'Right'}
-            selected={active.tilt === tilt} disabled={disabled} onPress={() => onUpdate({ tilt })} />
-        ))}
-      </View>
-      <Choice label="Remove sticker" disabled={disabled} onPress={onRemove} />
+      {active && <>
+        <Text style={styles.text}>Drag to move. Pinch to resize.</Text>
+        <View style={styles.options}>
+          <Choice label="Smaller" disabled={disabled || active.scale <= 0.12}
+            onPress={() => onUpdate({ scale: clamp(active.scale - 0.04, 0.12, 0.55) })} />
+          <Choice label="Larger" disabled={disabled || active.scale >= 0.55}
+            onPress={() => onUpdate({ scale: clamp(active.scale + 0.04, 0.12, 0.55) })} />
+          <Choice label="Rotate left" disabled={disabled} onPress={() => onUpdate({ rotation: active.rotation - 15 })} />
+          <Choice label="Rotate right" disabled={disabled} onPress={() => onUpdate({ rotation: active.rotation + 15 })} />
+          <Choice label="Backward" disabled={disabled || layer === 0} onPress={() => onLayer(-1)} />
+          <Choice label="Forward" disabled={disabled || layer === stickers.length - 1} onPress={() => onLayer(1)} />
+          <Choice label="Duplicate" disabled={disabled} onPress={onDuplicate} />
+          <Choice label="Delete" disabled={disabled} onPress={onRemove} />
+        </View>
+        <Text style={styles.heading}>Quick placement</Text>
+        <ScrollView horizontal keyboardShouldPersistTaps="handled" contentContainerStyle={styles.artRow}>
+          {stickerPositions.map(({ id, label, x, y }) => (
+            <Choice key={id} label={label} disabled={disabled} onPress={() => onUpdate({ x, y })} />
+          ))}
+        </ScrollView>
+      </>}
     </View>
   );
 }

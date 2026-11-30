@@ -1,6 +1,6 @@
 import type { ImageSourcePropType } from 'react-native';
 
-import type { StickerPosition, StickerSize, StickerTilt } from './sticker-placement';
+import type { DecorationTransform } from './decoration-transform';
 
 export const stickerPacks = [
   {
@@ -63,12 +63,9 @@ export const stickerArtwork = Object.fromEntries(
   stickers.map((sticker) => [sticker.id, sticker])
 ) as Record<StickerId, Sticker>;
 
-export type PlacedSticker = {
+export type PlacedSticker = DecorationTransform & {
   id: number;
   artwork: StickerId;
-  position: StickerPosition | null;
-  size: StickerSize;
-  tilt: StickerTilt;
 };
 
 type Decoration = {
