@@ -1,6 +1,7 @@
 import type { ImageSourcePropType } from 'react-native';
 
 import type { DecorationTransform } from './decoration-transform';
+import type { TextDecoration } from './text-decoration';
 
 export const stickerPacks = [
   {
@@ -64,6 +65,7 @@ export const stickerArtwork = Object.fromEntries(
 ) as Record<StickerId, Sticker>;
 
 export type PlacedSticker = DecorationTransform & {
+  kind: 'sticker';
   id: number;
   artwork: StickerId;
 };
@@ -250,8 +252,10 @@ export type StripAppearance = {
   decoration: Decoration;
 };
 
+export type StripElement = PlacedSticker | TextDecoration;
+
 export type StripDetails = {
   caption: string;
-  stickers: PlacedSticker[];
+  elements: StripElement[];
   showDate: boolean;
 };

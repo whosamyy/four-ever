@@ -1929,3 +1929,166 @@ Provide detailed physical iPhone testing instructions. Pause before Stage 4, exp
 
 - The student approved the interactive sticker stage and reserved Stage 4 for a later approval. The student-authored geometry and input validation remain unchanged.
 - Codex implemented the free-position draft model, native drag and pinch, inspector, export lock, and regression tests. Lint, typecheck, 19 automated tests, and iOS bundling passed. Device gesture behavior and native PNG parity are pending the student's iPhone test.
+
+## Stage 4 text customization approval · November 30, 2026
+
+```text
+I approve proceeding to Stage 4: expanded text customization.
+
+
+
+I want users to have more creative freedom when adding text to their photo strips. The experience should feel similar to decorating an Instagram Story or a cute digital scrapbook.
+
+## 1. Text Elements
+
+Allow users to:
+
+- Add multiple independent text elements.
+- Enter and edit their own text.
+- Drag text anywhere on the photo strip.
+- Pinch to resize text or adjust its size using controls.
+- Rotate text.
+- Duplicate and delete individual text elements.
+- Bring text forward or send it backward.
+- Select and deselect text by tapping.
+
+Reuse the existing sticker transformation system wherever possible instead of creating a separate gesture architecture.
+
+
+
+Preserve the existing footer caption and optional date stamp.
+
+## 2. Font Selection
+
+Add a curated collection of visually distinct fonts that fit Four Ever's aesthetic:
+
+- Elegant serif
+- Cute handwritten
+- Retro typewriter
+- Rounded and playful
+- Minimal sans-serif
+- Vintage cursive
+- Bold retro
+- Soft romantic
+
+Show font previews so users can see what each font looks like before selecting it.
+
+
+
+Use appropriately licensed, locally bundled fonts if additional fonts are needed. Avoid fonts that look too similar to each other. Ensure all fonts are loaded before export.
+
+## 3. Text Styling
+
+Allow users to customize:
+
+- Font size
+- Text color
+- Alignment
+- Rotation
+- Opacity
+- Bold and italic, where supported
+- Optional background color
+- Optional text outline or shadow for readability over photos
+
+Provide aesthetically pleasing preset colors, including cherry red, cream, pastel pink, lavender, sage green, chocolate brown, black, and white.
+
+
+
+Include a custom color picker if it can be implemented reliably without unnecessary dependencies.
+
+## 4. Cute Caption Suggestions
+
+Add an optional collection of ready-to-use captions that users can select and customize.
+
+
+
+Examples:
+
+- Better together
+- My favorite human
+- Four little moments
+- Forever looks good on us
+- Just us being us
+- Life lately
+- Lucky to have you
+- In our little world
+- A moment worth keeping
+- With love
+- Best day ever
+- Stay a little longer
+
+Keep this section compact and optional.
+
+## 5. Editor Experience
+
+Make the Text tab intuitive and aesthetically pleasing.
+
+- Clearly distinguish adding new text from editing existing text.
+- Show a live preview of all text changes.
+- Display a selection outline around the selected text.
+- Keep editing controls compact and easy to reach.
+- Handle the iPhone keyboard without hiding important controls.
+- Allow text and stickers to overlap and share a consistent layer ordering system.
+- Hide selection outlines and editing controls from exported PNGs.
+
+If necessary, increase the usable canvas area without making unrelated changes to the app.
+
+## 6. Technical Requirements
+
+- Reuse the existing normalized canvas coordinates and sticker transformation logic.
+- Give each text element a unique ID.
+- Preserve text position, styling, size, rotation, and layer order.
+- Support both Classic Strip and 2×2 Collage.
+- Handle layout changes and canvas resizing correctly.
+- Prevent text elements from becoming inaccessible outside the canvas.
+- Include all text changes in unsaved-change detection.
+- Preserve text customizations when tapping Keep decorating.
+- Wait for fonts, images, gestures, and canvas measurements before allowing Generate.
+- Ensure the exported PNG matches the live preview.
+
+## 7. Preserve Existing Features
+
+Do not break:
+
+- 15 decorative themes
+- 26 illustrated stickers
+- Freeform sticker dragging and transformations
+- 10 photo filters and intensity controls
+- Both photo layouts
+- Animated printing
+- Camera capture and countdown settings
+- SQLite Memories
+- Saving and sharing
+- My existing getStripLayout geometry and validation
+
+Maintain Expo Go compatibility and avoid unnecessary dependencies.
+
+## 8. Testing and Documentation
+
+Add meaningful automated tests covering text creation, editing, transformations, deletion, layer ordering, and preservation of text state.
+
+
+
+Run lint, typecheck, all automated tests, and iOS bundling.
+
+
+
+Update SPEC.md, REVIEW\.md, and prompt_log.md, including this prompt verbatim.
+
+
+
+Provide detailed iPhone testing instructions and document any remaining limitations.
+
+
+
+Prioritize visual quality, usability, and reliability. My submission deadline is December 2.
+
+
+
+Pause after completing this stage for my final device testing before making any additional changes.
+```
+
+### Work recorded
+
+- The student approved the final text customization stage and requested a pause for their iPhone test. The student's layout geometry and validation remain unchanged.
+- Codex implemented independent text elements, font previews and licensing, text styling and caption ideas, shared gesture bounds and layers, and export readiness. Lint, TypeScript, 22 automated tests, and iOS bundling passed. Native visual output and keyboard and gesture behavior are still pending iPhone verification.

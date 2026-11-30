@@ -241,7 +241,9 @@ This was a documentation-only audit. Lint, typecheck, and all five existing test
 - Added a revision regression test and a JavaScript canvas element-tree test. The latter exercises 30 combinations (15 themes × 2 layouts) with all 26 sticker assets, a caption, and a date. It checks exactly four photos in reading order, rectangle wiring, artwork readiness callbacks, and Classic Film rail counts. It does not execute native rendering or pixel capture.
 - `npm run lint`, `npx tsc --noEmit`, `npm test` (13 passing), and iOS bundling passed locally. Node emitted its existing module-format warning. Up-to-date PNG dimensions, text wrapping, native rendering, and device Photos/sharing/SQLite behavior still require the following iPhone checks.
 
-#### Final iPhone regression checklist
+#Local lint, TypeScript, all 22 automated tests, and iOS bundling passed. The iOS export included all four font assets. Tests cover independent edits, font readiness, rotated bounds, duplication and deletion, mixed layer ordering, transform round trips, and exclusion of selection chrome from the capture tree. No physical-device tests were run for Stage 4.
+
+### Final iPhone regression checklist
 
 1. Run `npx expo start --go --tunnel`. Scan the current QR code, take four visibly numbered or distinct photos, and open the editor.
 2. Confirm Classic Strip shows shots 1–4 vertically. Select **2×2 Collage** and confirm 1–2 above 3–4 and matching gutters. Toggle Classic → Collage → Classic quickly. Attempt Generate immediately. The output must follow the last choice when the button becomes available. Repeat ending on collage.
@@ -387,3 +389,21 @@ Local verification passed for `npm run lint`, `npx tsc --noEmit`, all 19 tests i
 7. On each layout, generate while a sticker is selected. Watch or skip the print reveal. Compare the PNG with the preview for edge placement, image and sticker order, rotation, scale, theme, filter, caption, and date. The PNG should contain no selection outline or controls. Tap **Keep decorating** and verify every transform and layer remains in the draft.
 8. Save a print to Photos, share it to Files, and save it to Memories. Force quit Expo Go and reopen the stored Memory. After another save, change only a sticker's position, angle, scale, or layer and press Back. Confirm the discard prompt and verify **Keep editing** retains the change.
 9. Background Expo Go during a touch manipulation and return. Verify the editor can select and move another sticker and Generate becomes available again. Stage 4 remains pending the student's approval.
+
+## Post-Milestone 6 polish · Stage 4 movable text
+
+- Codex added independent editable labels and extended the sticker transform math to handle rotated rectangles. Stickers and text now share one ordered draft, so either can move above or below the other. The editor continues to use the student's geometry and layout validation. No package dependencies were added.
+- The font rail previews Georgia, Courier New, Arial Rounded, and the iPhone system sans, plus locally bundled Kalam, Allura, Abril Fatface, and Italiana. Each bundled face has its original SIL Open Font License in `assets/fonts`. The app loads these files with its existing `expo-font` dependency and gates export on the fonts used by the current draft.
+- Labels use the same native views in the preview and capture. The editing affordances sit outside the capture ref. Label limits are 72 characters and a three-line fitted preview. Size is relative to the strip and can be adjusted by pinch or buttons. Rotate uses 15-degree steps. Styling includes a shadow, preset ink and paper colors, and custom six-digit hex input. Only the font families with supported variants expose bold and italic. Full iPhone behavior, keyboard reachability, and exported font appearance remain to be verified.
+
+Local lint, TypeScript, all 22 automated tests, and iOS bundling passed. The iOS export included all four font assets. Tests cover independent edits, font readiness, rotated bounds, duplication and deletion, mixed layer ordering, transform round trips, and exclusion of selection chrome from the capture tree. No physical-device tests were run for Stage 4.
+
+### Final iPhone regression checklist
+
+1. Run `npm ci` and `npx expo start --go --tunnel`, then scan the QR code for the project in SDK 58-compatible Expo Go. Choose timer and pose settings, take four visibly distinct shots, and open the editor.
+2. In **Text**, tap **Add text** twice. Edit both labels independently with the iPhone keyboard. Open **Caption ideas**, apply one to the selected label, then edit it. Tap bare paper to deselect and try applying an idea with no label selected. Scroll and dismiss the keyboard, and confirm the field, inspector, and Generate are reachable on your screen.
+3. Preview all eight fonts. Choose a bundled font, then test a family that offers Bold and Italic. Try left, center, and right alignment, an opacity change, a shadow, a paper color, and **None**. Apply a custom hex value such as `#77446f`. Try a long label and a multiline label to see how they fit.
+4. Drag the label across a photo and into a border and footer. Pinch with both touches on the label. In **Arrange**, use resize and rotation, then push a large rotated label against all four edges. Tap outside the label and then select it again from the list. Confirm swiping on blank paper still scrolls.
+5. Add a sticker from **Stickers**, return to **Text**, select the label, and overlap them. Use **Backward** and **Forward** to move the text behind and in front of the sticker. Duplicate the text, edit the copy, delete it, then drag the sticker from its own tab. Confirm the original label and sticker remain independent.
+6. Set the footer caption and date separately. Choose a theme and a filter at a non-default intensity. Switch between **Classic Strip** and **2×2 Collage**, then back. Confirm transforms stay proportional and the original layout restores its arrangement. Try Generate during a gesture and while switching layout. After Generate enables, compare both PNGs with their live previews. Check fonts, alignment, effects, layer order, photos, footer, and the absence of selection chrome.
+7. Watch or skip the print reveal, use **Keep decorating**, and verify all text and sticker settings return. Save to Photos, share to Files, and save to Memories. Force quit Expo Go and open the saved Memory. After saving again, change only a label's text or style and press Back. Verify the discard dialog and that **Keep editing** retains the change.

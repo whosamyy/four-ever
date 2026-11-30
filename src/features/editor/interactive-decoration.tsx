@@ -4,7 +4,7 @@ import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 import Animated, { useAnimatedStyle, useSharedValue, type SharedValue } from 'react-native-reanimated';
 import { scheduleOnRN } from 'react-native-worklets';
 
-import { fitDecoration, moveDecoration, type DecorationTransform } from './decoration-transform';
+import { fitDecoration, moveDecoration, stickerShape, type DecorationShape, type DecorationTransform } from './decoration-transform';
 
 export type DecorationInteractions = {
   scrollGesture: ReturnType<typeof Gesture.Native>;
@@ -17,13 +17,14 @@ export type DecorationInteractions = {
 };
 
 export default function InteractiveDecoration({
-  id, width, height, transform, revision, interaction, children,
+  id, width, height, transform, revision, interaction, children, shape = stickerShape,
 }: {
   id: number;
   width: number;
   height: number;
   transform: DecorationTransform;
   revision: string;
+  shape?: DecorationShape;
   interaction: DecorationInteractions;
   children: ReactNode;
 }) {
@@ -42,7 +43,7 @@ export default function InteractiveDecoration({
     if (captureLocked.get() || (activity.get() > 0 && participants.get() === 0)) return false;
     if (participants.get() === 0) {
       draftRevision.set(revision);
-      draft.set(fitDecoration(width, height, anchor).transform);
+      draft.set(fitDecoration(width, height, anchor, shape).transform);
       activity.set(activity.get() + 1);
       scheduleOnRN(onBegin, id);
     }
@@ -67,7 +68,7 @@ export default function InteractiveDecoration({
     .onChange(({ changeX, changeY }) => {
       'worklet';
       const value = draft.get();
-      if (panning.get() && value) draft.set(moveDecoration(width, height, value, changeX, changeY));
+      if (panning.get() && value) draft.set(moveDecoration(width, height, value, changeX, changeY, shape));
     })
     .onFinalize(() => {
       'worklet';
@@ -87,7 +88,7 @@ export default function InteractiveDecoration({
       'worklet';
       const value = draft.get();
       if (pinching.get() && value) {
-        draft.set(fitDecoration(width, height, { ...value, scale: startScale.get() * event.scale }).transform);
+        draft.set(fitDecoration(width, height, { ...value, scale: startScale.get() * event.scale }, shape).transform);
       }
     })
     .onFinalize(() => {
@@ -105,20 +106,23 @@ export default function InteractiveDecoration({
 
   const animatedStyle = useAnimatedStyle(() => {
     const current = draftRevision.get() === revision ? draft.get() : null;
-    const frame = fitDecoration(width, height, current ?? anchor);
-    const unit = width * 0.55;
+    const frame = fitDecoration(width, height, current ?? anchor, shape);
+    const unit = width * shape.maxScale;
     return { transform: [
       { translateX: frame.left + (frame.side - unit) / 2 },
-      { translateY: frame.top + (frame.side - unit) / 2 },
+      { translateY: frame.top + (frame.boxHeight - unit / shape.aspectRatio) / 2 },
       { rotate: `${frame.transform.rotation}deg` },
       { scale: frame.side / unit },
     ] };
   });
 
-  // A fixed square is translated and scaled on the UI thread, so moving it never reflows the strip.
+  // A fixed box is translated and scaled on the UI thread, so moving it never reflows the strip.
   return (
     <GestureDetector gesture={Gesture.Simultaneous(Gesture.Exclusive(pan, tap), pinch)}>
-      <Animated.View collapsable={false} style={[styles.art, { width: width * 0.55, height: width * 0.55 }, animatedStyle]}>
+      <Animated.View
+        collapsable={false}
+        pointerEvents={disabled ? 'none' : 'auto'}
+        style={[styles.art, { width: width * shape.maxScale, height: width * shape.maxScale / shape.aspectRatio }, animatedStyle]}>
         {children}
       </Animated.View>
     </GestureDetector>

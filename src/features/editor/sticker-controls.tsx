@@ -48,6 +48,8 @@ export type StickerUpdate = Partial<DecorationTransform>;
 type InspectorProps = {
   stickers: PlacedSticker[];
   active: PlacedSticker | undefined;
+  canMoveBackward: boolean;
+  canMoveForward: boolean;
   disabled: boolean;
   onSelect: (id: number) => void;
   onUpdate: (update: StickerUpdate) => void;
@@ -56,8 +58,7 @@ type InspectorProps = {
   onLayer: (direction: -1 | 1) => void;
 };
 
-export function StickerInspector({ stickers, active, disabled, onSelect, onUpdate, onRemove, onDuplicate, onLayer }: InspectorProps) {
-  const layer = stickers.findIndex(({ id }) => id === active?.id);
+export function StickerInspector({ stickers, active, disabled, onSelect, onUpdate, onRemove, onDuplicate, onLayer, canMoveBackward, canMoveForward }: InspectorProps) {
   if (!stickers.length) return <Text style={styles.text}>Pick a sticker to start decorating.</Text>;
 
   return (
@@ -86,8 +87,8 @@ export function StickerInspector({ stickers, active, disabled, onSelect, onUpdat
             onPress={() => onUpdate({ scale: clamp(active.scale + 0.04, 0.12, 0.55) })} />
           <Choice label="Rotate left" disabled={disabled} onPress={() => onUpdate({ rotation: active.rotation - 15 })} />
           <Choice label="Rotate right" disabled={disabled} onPress={() => onUpdate({ rotation: active.rotation + 15 })} />
-          <Choice label="Backward" disabled={disabled || layer === 0} onPress={() => onLayer(-1)} />
-          <Choice label="Forward" disabled={disabled || layer === stickers.length - 1} onPress={() => onLayer(1)} />
+          <Choice label="Backward" disabled={disabled || !canMoveBackward} onPress={() => onLayer(-1)} />
+          <Choice label="Forward" disabled={disabled || !canMoveForward} onPress={() => onLayer(1)} />
           <Choice label="Duplicate" disabled={disabled} onPress={onDuplicate} />
           <Choice label="Delete" disabled={disabled} onPress={onRemove} />
         </View>
@@ -102,7 +103,7 @@ export function StickerInspector({ stickers, active, disabled, onSelect, onUpdat
   );
 }
 
-function Choice({ label, selected, disabled, onPress }: {
+export function Choice({ label, selected, disabled, onPress }: {
   label: string;
   selected?: boolean;
   disabled: boolean;

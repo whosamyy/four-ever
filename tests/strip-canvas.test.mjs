@@ -4,6 +4,7 @@ import { createRequire } from 'node:module';
 import { test } from 'node:test';
 import ts from 'typescript';
 
+import * as textDecorations from '../src/features/editor/text-decoration.ts';
 import * as transforms from '../src/features/editor/decoration-transform.ts';
 import * as geometry from '../src/features/strip-layout.ts';
 
@@ -44,14 +45,17 @@ test('both canvases render the same four photos in order with every theme and st
   const { presets } = loadCanvasModule('src/features/preset-controls.tsx', { './editor/strip-design': art });
   const { default: StripCanvas } = loadCanvasModule('src/features/editor/strip-canvas.tsx', {
     '@/features/strip-layout': geometry, './decoration-transform': transforms, './interactive-decoration': 'InteractiveDecoration', './strip-design': art,
+    './text-art': 'TextArt', './text-decoration': textDecorations,
   });
   const photos = ['shot-one', 'shot-two', 'shot-three', 'shot-four'];
   const caption = 'A long caption to wrap in the footer with art';
   const dateLabel = '11/29/2026';
   const stickers = art.stickers.map(({ id }, index) => ({
-    id: index + 1, artwork: id, scale: 0.35, rotation: 15,
+    kind: 'sticker', id: index + 1, artwork: id, scale: 0.35, rotation: 15,
     x: index / 26, y: 1 - index / 26,
   }));
+  const text = textDecorations.createTextDecoration(27, 'Forever looks good on us');
+  const elements = [stickers[0], text, ...stickers.slice(1)];
   assert.equal(presets.length, 15);
   assert.equal(stickers.length, 26);
   assert.equal(new Set(art.stickers.map(({ id }) => id)).size, 26);
@@ -66,11 +70,11 @@ test('both canvases render the same four photos in order with every theme and st
       const canvas = StripCanvas({
         photos, width, height: geometryResult.footerY + 100, layoutMode,
         appearance: { frameColor: color, inkColor: textColor, decoration },
-        details: { caption, showDate: true, stickers }, dateLabel,
+        details: { caption, showDate: true, elements }, dateLabel,
         decorationKey: theme, measurementKey: 'test',
         onDecorationLoad: (id) => loaded.push(id),
         onPhotoLoad: () => {}, onMeasure: () => {},
-        captureTarget, outlinedStickerId: stickers[0].id, interaction: { disabled: false },
+        captureTarget, outlinedElementId: text.id, fontsLoaded: true, editingKind: 'text', interaction: { disabled: false },
       });
       const capture = canvas.props.children[0];
       const outline = canvas.props.children[1];
@@ -79,7 +83,9 @@ test('both canvases render the same four photos in order with every theme and st
       assert.ok(outline.props.style[0].borderWidth);
       assert.ok(!nodes.includes(outline));
       const renderedStickers = nodes.filter(({ type }) => type === 'InteractiveDecoration');
-      assert.deepEqual(renderedStickers.map(({ props }) => props.transform), stickers);
+      assert.deepEqual(renderedStickers.map(({ props }) => props.transform), elements);
+      assert.deepEqual(nodes.find(({ type }) => type === 'TextArt').props.item, text);
+      assert.equal(nodes.find(({ type }) => type === 'TextArt').props.fontReady, true);
       const photoNodes = nodes.filter(({ props }) => /^Photo [1-4]$/.test(props.accessibilityLabel ?? ''));
       assert.deepEqual(photoNodes.map(({ props }) => props.source.uri), photos);
       assert.deepEqual(photoNodes.map(({ props }) => props.accessibilityLabel), ['Photo 1', 'Photo 2', 'Photo 3', 'Photo 4']);

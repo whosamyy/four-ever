@@ -3,9 +3,11 @@ import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { getStripLayout, type LayoutMode } from '@/features/strip-layout';
 
-import { fitDecoration } from './decoration-transform';
+import { fitDecoration, stickerShape } from './decoration-transform';
 import InteractiveDecoration, { type DecorationInteractions } from './interactive-decoration';
 import { stickerArtwork, type StripAppearance, type StripDetails } from './strip-design';
+import TextArt from './text-art';
+import { textShape } from './text-decoration';
 
 type Props = {
   photos: string[];
@@ -25,12 +27,14 @@ type Props = {
   onDecorationLoad: (key: string) => void;
   onDecorationError: () => void;
   interaction?: DecorationInteractions;
-  outlinedStickerId?: number;
+  outlinedElementId?: number;
+  fontsLoaded?: boolean;
+  editingKind?: 'sticker' | 'text';
 };
 
 export default function StripCanvas({
   photos, photoLoadKey, width, height, layoutMode, measurementKey, onMeasure, details, appearance, dateLabel, captureTarget, onPhotoLoad, onPhotoError,
-  decorationKey, onDecorationLoad, onDecorationError, interaction, outlinedStickerId,
+  decorationKey, onDecorationLoad, onDecorationError, interaction, outlinedElementId, fontsLoaded = false, editingKind,
 }: Props) {
   const { frameColor, inkColor, decoration } = appearance;
   const {
@@ -43,8 +47,9 @@ export default function StripCanvas({
   const minimumWidth = 2 * inset + (collage ? gap : 0);
   const layout = width > minimumWidth ? getStripLayout(width, inset, gap, 3 / 2, 60, layoutMode) : null;
   const caption = details.caption.trim();
-  const outlined = details.stickers.find(({ id }) => id === outlinedStickerId);
-  const outlineFrame = outlined && width > 0 && height > 0 ? fitDecoration(width, height, outlined) : null;
+  const outlined = details.elements.find(({ id }) => id === outlinedElementId);
+  const outlineFrame = outlined && width > 0 && height > 0
+    ? fitDecoration(width, height, outlined, outlined.kind === 'text' ? textShape : stickerShape) : null;
 
   return (
     <View>
@@ -142,36 +147,38 @@ export default function StripCanvas({
           <View style={StyleSheet.absoluteFill} pointerEvents="box-none">
             {interaction && (
               <Pressable
-                accessibilityLabel="Deselect sticker"
+                accessibilityLabel="Deselect decoration"
                 disabled={interaction.disabled || !outlined}
                 onPress={() => interaction.onSelect()}
                 style={StyleSheet.absoluteFill}
               />
             )}
-            {details.stickers.map((sticker) => {
-              const { id, artwork } = sticker;
-              const image = (
-                <Image
-                  accessible={false}
-                  pointerEvents="none"
-                  source={stickerArtwork[artwork].source}
-                  style={styles.sticker}
-                  onLoad={() => onDecorationLoad(`sticker-${id}`)}
-                  onError={onDecorationError}
-                />
-              );
+            {details.elements.map((item) => {
+              const { id } = item;
+              const shape = item.kind === 'text' ? textShape : stickerShape;
+              const frame = fitDecoration(width, height, item, shape);
+              const artwork = item.kind === 'text'
+                ? <TextArt item={item} fontReady={fontsLoaded} unit={interaction ? width * shape.maxScale : frame.side} />
+                : <Image
+                    accessible={false}
+                    pointerEvents="none"
+                    source={stickerArtwork[item.artwork].source}
+                    style={styles.sticker}
+                    onLoad={() => onDecorationLoad(`sticker-${id}`)}
+                    onError={onDecorationError}
+                  />;
               if (interaction) return (
-                <InteractiveDecoration key={id} id={id} width={width} height={height}
-                  transform={sticker} revision={measurementKey} interaction={interaction}>
-                  {image}
+                <InteractiveDecoration key={id} id={id} width={width} height={height} shape={shape}
+                  transform={item} revision={measurementKey}
+                  interaction={{ ...interaction, disabled: interaction.disabled || editingKind !== item.kind }}>
+                  {artwork}
                 </InteractiveDecoration>
               );
-              const { left, top, side, transform } = fitDecoration(width, height, sticker);
               return (
                 <View key={id} pointerEvents="none" style={{
-                  position: 'absolute', left, top, width: side, height: side,
-                  transform: [{ rotate: `${transform.rotation}deg` }],
-                }}>{image}</View>
+                  position: 'absolute', left: frame.left, top: frame.top, width: frame.side, height: frame.boxHeight,
+                  transform: [{ rotate: `${frame.transform.rotation}deg` }],
+                }}>{artwork}</View>
               );
             })}
           </View>
@@ -180,7 +187,7 @@ export default function StripCanvas({
       {outlineFrame && (
         <View pointerEvents="none" accessible={false} style={[styles.selection, {
           left: outlineFrame.left, top: outlineFrame.top,
-          width: outlineFrame.side, height: outlineFrame.side,
+          width: outlineFrame.side, height: outlineFrame.boxHeight,
           transform: [{ rotate: `${outlineFrame.transform.rotation}deg` }],
         }]} />
       )}
