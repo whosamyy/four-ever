@@ -12,6 +12,7 @@ const footerBorder = 1;
 
 type Props = {
   photos: string[];
+  photoLoadKey?: string;
   width: number;
   height: number;
   layoutMode: LayoutMode;
@@ -29,7 +30,7 @@ type Props = {
 };
 
 export default function StripCanvas({
-  photos, width, height, layoutMode, measurementKey, onMeasure, details, appearance, dateLabel, captureTarget, onPhotoLoad, onPhotoError,
+  photos, photoLoadKey, width, height, layoutMode, measurementKey, onMeasure, details, appearance, dateLabel, captureTarget, onPhotoLoad, onPhotoError,
   decorationKey, onDecorationLoad, onDecorationError,
 }: Props) {
   const { frameColor, inkColor, decoration } = appearance;
@@ -71,7 +72,7 @@ export default function StripCanvas({
         />
       </View>
       {layout && (
-        <View style={{ height: layout.footerY }}>
+        <View key={photoLoadKey} style={{ height: layout.footerY }}>
           {layout.photos.slice(0, photos.length).map(({ x, y, width, height }, index) => {
             const uri = photos[index];
             return (

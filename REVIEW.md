@@ -337,3 +337,33 @@ The [official assignment](https://www.cs.cmu.edu/~113/project3.html) lists a dea
 4. Turn on iOS Reduce Motion, reopen the Expo Go project, and generate another strip. Confirm it opens directly in the standard result with the existing export options.
 
 iOS bundling also passed. The initial local typecheck needed the missing TypeScript DOM declaration restored from the prior clean-install copy. The rerun passed.
+
+## Post-Milestone 6 polish · Stage 2 filter prototype
+
+- Confirmed the installed Expo SDK is 58 and its bundled module table selects Skia 2.14.0. The filter renderer is iPhone-specific, matching the existing live booth. The runtime drop-in keeps the standard native image render and view capture path, with no filter effect applied to frames or decorations.
+- The first generated monochrome photo supplies the thumbnail. Four derivatives are prepared sequentially and are only used as a complete set. Switching back to Original uses the untouched inputs immediately. A late filter batch cannot change the selected filter, and Generate waits for images in the current selection to load. The selection persists through Keep decorating and participates in the saved-design comparison.
+- The local CanvasKit check loaded a color sample, applied the luminance transform, and decoded a 120 × 90 output PNG with equal RGB channels and retained contrast. A JPEG round-trip failed in that local engine, so the prototype uses bounded lossless PNG derivatives. This checks the raster transform without running native Expo Go or view-shot.
+- Local lint, typecheck, all 16 tests, and iOS bundling passed. Native decode orientation, real-device latency, visual result, and PNG export parity are unverified. The full filter collection, intensity, dragging, and text expansion await later stages.
+
+### Stage 2 iPhone test
+
+1. Run `npm ci` and `npx expo start --go --tunnel`, then scan the QR code in your SDK 58-compatible Expo Go. Take four visibly different, colorful photos, using both cameras if practical.
+2. Open **Filters** and check the first-photo thumbs. Select **Classic B&W**. Confirm Generate waits until all four images are ready. Check monochrome contrast, orientation/mirroring, and whether the UI remains responsive while loading.
+3. Try both layouts with a colorful frame, sticker, and caption. Generate, watch or skip the print reveal, save to Photos and Memories, and compare the PNG with the editor. The four photos should be monochrome and the surrounding decorations should still be colored.
+4. Tap **Keep decorating**. Verify Classic B&W remains selected. Quickly switch B&W → Original while a new draft is still processing. Confirm later work never recolors an Original selection. Switch back and check all four photos change together.
+5. Save a design, then change only the filter and go Back. Confirm the discard dialog appears. Share a filtered PNG to Files and reopen the saved Memory to verify each export contains the filtered photos.
+
+## Post-Milestone 6 polish · Stage 2 filter collection
+
+- The student reports testing Classic B&W on their iPhone and approved the expansion. Codex added eight color looks, first-photo thumbnails, and SDK 58's Expo Go-bundled native slider. Color matrices tune luminance, contrast, saturation, and color balance on the photo itself. The student-authored layout geometry and validation were left unchanged.
+- The full photo batch starts after a 210 ms idle window, always uses original captures, and replaces the preview only when the current set is complete. Generate also waits for that set's image load events. Each superseded batch and the thumbnail set have their own cache cleanup. Individual Skia transforms are synchronous, so slider changes can cancel work between photos but cannot interrupt a transform already running.
+- Lint, TypeScript, all 16 automated tests, and iOS bundling passed. Filter tests cover matrix uniqueness, identity at 0%, interpolation at 50%, intensity normalization, preset switching, reset, and incomplete batches. A local CanvasKit smoke test produced ten distinct, decodable PNGs from the same sample. Visual quality, slider responsiveness, device memory behavior, and native PNG parity for the expanded collection remain to be verified on iPhone.
+
+### Expanded filter iPhone checklist
+
+1. Run `npm ci` and `npx expo start --go --tunnel`. Scan the QR code and open the project in SDK 58-compatible Expo Go. Take four distinct photos with varied colors and skin tones.
+2. Open **Filters** and scroll through all ten options. Confirm the thumbnails show your first shot and the selected option is clear. Compare the stronger and softer looks on all four photos. Check orientation and mirroring.
+3. Try 0%, 50%, and 100%. At 0% the photos should match **Original**. Drag repeatedly, switch presets quickly, then tap **Reset**. Confirm the latest choice wins, Generate waits when processing is pending, and returning to a filter after reset starts at 100%.
+4. In **Classic Strip**, add a colored frame, sticker, caption, and date. Generate with an effect and watch the print animation. Save to Photos and share to Files. Compare the PNG with the live preview, including the unchanged colors of the frame, sticker, and text.
+5. Tap **Keep decorating** to verify the preset and intensity persist. Switch to **2×2 Collage**, adjust the slider, generate as soon as the button enables, and skip the print animation. Check the output shape and photo order. Save to Memories, force quit Expo Go, reopen, and compare the stored print.
+6. Save a design, return with **Keep decorating**, and change only its intensity. Press Back and verify the discard prompt appears. Cancel and check that the intensity remains selected.

@@ -1654,3 +1654,147 @@ First present a focused implementation plan and feasibility assessment, then beg
 - The student requested a staged polish pass. Their existing strip geometry and validation remain intact. No new student code or physical-device outcomes were supplied for this stage.
 - OpenAI Codex (GPT-6 family, exact variant unavailable) checked the versioned SDK references, planned the later stages, and implemented the printing reveal and aspect-ratio regression test. The reveal reuses the existing generated PNG and capture lifecycle.
 - Lint, typecheck, and all 14 tests passed locally. The printing reveal awaits iPhone verification. No hosted run has been started for these local edits.
+
+## November 30, 2026 - Classic B&W filter prototype
+
+### Verbatim user prompt
+
+```text
+I approve proceeding to Stage 2: photo filters.
+
+
+
+I want the filters to look like actual Korean photo booth and vintage digital camera filters, rather than simply placing a colored overlay over the photos.
+
+
+
+First, implement a small technical prototype using Classic B&W and verify that the processed image can be displayed in the editor and captured correctly in the exported PNG.
+
+
+
+If the approach is reliable, expand the filter collection to include:
+
+- Original: unchanged colors.
+- Soft Film: soft contrast and slightly faded colors.
+- Strawberry Milk: subtle pink undertones.
+- Golden Hour: warm, golden tones.
+- Disposable Camera: nostalgic colors and stronger contrast.
+- Classic B&W: timeless monochrome.
+- Dreamy: bright, soft pastel tones.
+- Vintage: faded retro colors.
+- Cool Film: cool blue undertones.
+- Peach Glow: warm peachy tones.
+
+Add a Filters tab with horizontally scrollable thumbnail previews using the user's actual photos.
+
+
+
+I also want:
+
+- A clearly indicated selected filter.
+- An intensity slider if technically feasible.
+- The ability to restore the original photos.
+- Consistent filters across all four photos.
+- Smooth previews without noticeable lag.
+
+Technical requirements:
+
+- Verify Skia compatibility with my existing Expo SDK and Expo Go before installing dependencies.
+- Apply filters only to photos, not frames, stickers, captions, or decorative artwork.
+- Preserve the original captured images.
+- Avoid repeatedly applying filters to previously processed images.
+- Prevent stale filter results when users switch filters quickly.
+- Handle temporary image cleanup and memory usage safely.
+- Wait for image processing and loading to finish before enabling Generate.
+- Ensure the exported PNG matches the filtered preview.
+- Preserve filters when tapping Keep decorating.
+- Include filter selection and intensity in unsaved-change detection.
+- Preserve both layouts, all themes and stickers, animated printing, and SQLite Memories.
+
+Prioritize reliability and visual quality over the number of filters.
+
+
+
+Run lint, typecheck, automated tests, and iOS bundling. Update SPEC.md, REVIEW\.md, and prompt_log.md, including this prompt verbatim.
+
+
+
+Pause after the initial filter prototype so I can verify it on my physical iPhone before implementing the complete filter collection.
+
+
+
+Do not proceed to draggable stickers or expanded text customization yet.
+```
+
+### Work recorded
+
+- The student approved the B&W experiment and reserved device sign-off before expanding the collection. The student geometry and input validation remain in use. No new student code or device results were supplied.
+- OpenAI Codex (GPT-6 family, exact variant unavailable) verified the SDK bundle, installed the matched Skia version, added the local raster processor and draft controls, and updated generation readiness. The local CanvasKit PNG test verified a true monochrome transform. Lint, typecheck, 16 tests, and iOS bundling passed. The native iPhone preview/export path still needs the student's test.
+
+## Full filter collection approval · November 30, 2026
+
+```text
+I tested the Classic B&W prototype on my iPhone and approve expanding the photo filter collection.
+
+
+
+Please implement the full collection using the existing Skia-based image processing system.
+
+## Filter collection
+
+- Original — unchanged photo
+- Classic B&W — timeless monochrome
+- Soft Film — faded colors and soft contrast
+- Strawberry Milk — subtle rosy undertones
+- Golden Hour — warm golden tones
+- Disposable Camera — nostalgic film colors with stronger contrast
+- Dreamy — bright and soft pastel tones
+- Vintage — slightly faded retro colors
+- Cool Film — cool blue undertones
+- Peach Glow — soft peachy warmth
+
+I want these filters to look genuinely aesthetically pleasing and noticeably different from one another. Avoid overly saturated colors or obvious colored overlays. Aim for the aesthetic of Korean photo booths and vintage digital cameras.
+
+## Filter controls
+
+- Display thumbnail previews using the user's actual first photo.
+- Add a smooth intensity slider from 0% to 100%.
+- Clearly indicate the selected filter.
+- Provide a reset option.
+- Apply the selected filter consistently across all four photos.
+- Make switching between filters responsive.
+- Preserve the filter and intensity when tapping Keep decorating.
+
+## Technical requirements
+
+- Reuse the working Skia prototype.
+- Always process the original photos rather than previously filtered images.
+- Prevent outdated processing results from overriding newer selections.
+- Avoid processing full-resolution photos unnecessarily during slider movement.
+- Debounce expensive processing where appropriate.
+- Clean up temporary image files.
+- Ensure Generate waits until the current filtered images are ready.
+- Apply filters only to photographs, not decorations, text, or frames.
+- Ensure both layouts export correctly.
+- Preserve animated printing, all themes, stickers, and SQLite Memories.
+- Include filter intensity in unsaved-change detection.
+
+Maintain Expo Go compatibility and preserve my existing geometry implementation.
+
+
+
+Run lint, typecheck, automated tests, and iOS bundling. Add meaningful tests for filter intensity, reset behavior, and filter selection.
+
+
+
+Update SPEC.md, REVIEW.md, and prompt_log.md, including this prompt verbatim.
+
+
+
+Provide iPhone testing instructions and pause before implementing freely draggable stickers.
+```
+
+### Work recorded
+
+- The student confirmed the Classic B&W prototype on their physical iPhone and approved the full collection. The student's existing geometry and validation continue to define both layouts.
+- Codex expanded the Skia pipeline and editor controls and added filter tests. Lint, typecheck, all 16 automated tests, iOS bundling, and a separate ten-output CanvasKit smoke test passed. The expanded collection has no reported physical-device result yet.

@@ -12,13 +12,21 @@ import { PresetControls, presets, type Preset } from '@/features/preset-controls
 import type { LayoutMode } from '@/features/strip-layout';
 
 import { isCanvasMeasured } from './canvas-measurement';
+import FilterControls from './filter-controls';
 import LayoutControls from './layout-controls';
+import {
+  defaultFilterSelection, normalizeFilterIntensity, photoFilters, selectFilterPhotos, selectPhotoFilter,
+  type FilterSelection, type PhotoFilter,
+} from './photo-filter';
+import { supportsPhotoFilters } from './photo-filter-renderer';
 import PrintReveal from './print-reveal';
 import { StickerControls, StickerInspector, type StickerPackId, type StickerUpdate } from './sticker-controls';
 import StripCanvas from './strip-canvas';
 import { decorations, type StickerId, type StripAppearance, type StripDetails } from './strip-design';
 
-const editorTabs = ['Themes', 'Stickers', 'Text', 'Layout'] as const;
+import { useFilteredPhotos, useFilterThumbnails } from './use-photo-filters';
+
+const editorTabs = ['Themes', 'Layout', 'Filters', 'Stickers', 'Text'] as const;
 
 type Props = {
   photos: string[];
@@ -53,7 +61,16 @@ export default function StripEditor({ photos, onReset }: Props) {
     decoration: decorations[selectedPreset.decoration],
   };
   const operationInFlight = useRef(false);
-  const [loadedPhotos, setLoadedPhotos] = useState<string[]>([]);
+  const [filterChoice, setFilterChoice] = useState({ ...defaultFilterSelection, revision: 0 });
+  const filterRevision = useRef(0);
+  const [loadFilters, setLoadFilters] = useState(false);
+  const thumbnails = useFilterThumbnails(photos[0], supportsPhotoFilters && loadFilters);
+  const filterBatch = useFilteredPhotos(photos, filterChoice, filterChoice.revision, supportsPhotoFilters);
+  const selectedPhotos = selectFilterPhotos(photos, filterBatch?.photos ?? [], filterChoice);
+  const canvasPhotos = selectedPhotos ?? photos;
+  const photoLoadKey = JSON.stringify([selectedPhotos ? filterChoice.revision : 'pending', canvasPhotos]);
+  const filterLabel = photoFilters.find(({ id }) => id === filterChoice.id)?.label ?? filterChoice.id;
+  const [loadedPhotos, setLoadedPhotos] = useState<Record<string, string[]>>({});
   const [loadedDecorations, setLoadedDecorations] = useState<string[]>([]);
   const [output, setOutput] = useState<{ uri: string; aspectRatio: number } | null>(null);
   const [busy, setBusy] = useState(false);
@@ -62,7 +79,7 @@ export default function StripEditor({ photos, onReset }: Props) {
   const [message, setMessage] = useState('');
   const [showSettings, setShowSettings] = useState(false);
   const [lastSavedDesign, setLastSavedDesign] = useState<string>();
-  const designKey = JSON.stringify([selectedPreset.name, selectedLayout, details]);
+  const designKey = JSON.stringify([selectedPreset.name, selectedLayout, filterChoice.id, filterChoice.intensity, details]);
   useDiscardSession(designKey !== lastSavedDesign, busy);
 
   const decorationKey = selectedPreset.decoration;
@@ -70,7 +87,8 @@ export default function StripEditor({ photos, onReset }: Props) {
   if (appearance.decoration.pattern) requiredDecorations.push(`${decorationKey}:pattern`);
   if (appearance.decoration.cornerMark) requiredDecorations.push(`${decorationKey}:corner`);
   const readyToGenerate = isCanvasMeasured(stripSize, canvasRevision)
-    && photos.length === PHOTO_COUNT && loadedPhotos.length === PHOTO_COUNT
+    && selectedPhotos?.length === PHOTO_COUNT
+    && selectedPhotos.every((uri) => loadedPhotos[photoLoadKey]?.includes(uri))
     && requiredDecorations.every((key) => loadedDecorations.includes(key));
 
   useEffect(() => {
@@ -84,6 +102,26 @@ export default function StripEditor({ photos, onReset }: Props) {
   function remeasureCanvas() {
     latestCanvasRevision.current += 1;
     setCanvasRevision(latestCanvasRevision.current);
+  }
+
+  function updateFilter(selection: FilterSelection, retry = false) {
+    if (operationInFlight.current) return;
+    if (!retry && selection.id === filterChoice.id && selection.intensity === filterChoice.intensity) return;
+    setLoadedPhotos({});
+    setMessage('');
+    setFilterChoice({ ...selection, revision: ++filterRevision.current });
+  }
+
+  function selectFilter(id: PhotoFilter) {
+    updateFilter(selectPhotoFilter(filterChoice, id));
+  }
+
+  function recordPhotoLoad(uri: string) {
+    if (filterRevision.current !== filterChoice.revision) return;
+    setLoadedPhotos((current) => {
+      const loaded = current[photoLoadKey] ?? [];
+      return loaded.includes(uri) ? current : { ...current, [photoLoadKey]: [...loaded, uri] };
+    });
   }
 
   function selectLayout(layout: LayoutMode) {
@@ -155,7 +193,7 @@ export default function StripEditor({ photos, onReset }: Props) {
     captureUri.current = null;
     remeasureCanvas();
     setOutput(null);
-    setLoadedPhotos([]);
+    setLoadedPhotos({});
     setLoadedDecorations([]);
     setSaved(false);
     setSavedToMemories(false);
@@ -182,14 +220,16 @@ export default function StripEditor({ photos, onReset }: Props) {
 
   function generateStrip() {
     const target = strip.current;
-    if (!target || !readyToGenerate || !isCanvasMeasured(stripSize, latestCanvasRevision.current)) return;
+    if (!target || !readyToGenerate || !isCanvasMeasured(stripSize, latestCanvasRevision.current)
+      || filterRevision.current !== filterChoice.revision) return;
     return run(async () => {
       const uri = await captureRef(target, { format: 'png', result: 'tmpfile' });
       if (!mounted.current) {
         releaseCapture(uri);
         return;
       }
-      if (!isCanvasMeasured(stripSize, latestCanvasRevision.current)) {
+      if (!isCanvasMeasured(stripSize, latestCanvasRevision.current)
+        || filterRevision.current !== filterChoice.revision) {
         releaseCapture(uri);
         throw new Error('Canvas layout changed during capture');
       }
@@ -258,19 +298,41 @@ export default function StripEditor({ photos, onReset }: Props) {
       ) : (
         <>
           <View style={styles.tabRow} accessibilityRole="tablist">
-            {editorTabs.map((option) => (
+            {editorTabs.filter((option) => option !== 'Filters' || supportsPhotoFilters).map((option) => (
               <Pressable
                 key={option}
                 accessibilityRole="tab"
                 accessibilityState={{ selected: option === tab, disabled: busy }}
                 disabled={busy}
-                onPress={() => setTab(option)}
+                onPress={() => {
+                  setTab(option);
+                  if (option === 'Filters') setLoadFilters(true);
+                }}
                 style={[styles.tab, option === tab && styles.activeTab]}>
                 <Text style={[styles.tabLabel, option === tab && styles.activeTabLabel]}>{option}</Text>
               </Pressable>
             ))}
           </View>
           {tab === 'Themes' && <PresetControls selected={selectedPreset} onSelect={selectPreset} disabled={busy} />}
+          {tab === 'Filters' && (
+            <FilterControls
+              thumbnails={thumbnails}
+              selection={filterChoice} disabled={busy} onSelect={selectFilter}
+              onIntensity={(value) => updateFilter({ id: filterChoice.id, intensity: normalizeFilterIntensity(value) })}
+              onReset={() => updateFilter(defaultFilterSelection)}
+            />
+          )}
+          {!selectedPhotos && (
+            filterBatch?.failed ? (
+              <>
+                <Text accessibilityRole="alert" style={styles.message}>Could not prepare {filterLabel}.</Text>
+                <BoothButton label="Retry filter" secondary disabled={busy} onPress={() => updateFilter(filterChoice, true)} />
+                <BoothButton label="Use original photos" secondary disabled={busy} onPress={() => selectFilter('original')} />
+              </>
+            ) : (
+              <Text accessibilityLiveRegion="polite" style={styles.message}>Preparing {filterLabel}…</Text>
+            )
+          )}
           {tab === 'Stickers' && (
             <StickerControls
               packId={stickerPack}
@@ -280,14 +342,15 @@ export default function StripEditor({ photos, onReset }: Props) {
             />
           )}
           {tab === 'Layout' && <LayoutControls selected={selectedLayout} disabled={busy} onSelect={selectLayout} />}
-          <View style={[styles.workbench, (tab === 'Themes' || tab === 'Layout') && styles.centered, stackControls && styles.stacked]}>
+          <View style={[styles.workbench, (tab === 'Themes' || tab === 'Layout' || tab === 'Filters') && styles.centered, stackControls && styles.stacked]}>
             <View
               style={[styles.stripColumn, stackControls && styles.stackedPreview]}
               onLayout={({ nativeEvent: { layout: { width } } }) => {
                 recordStripWidth(width);
               }}>
               <StripCanvas
-                photos={photos}
+                photos={canvasPhotos}
+                photoLoadKey={photoLoadKey}
                 width={stripSize.width}
                 height={stripSize.height}
                 layoutMode={selectedLayout}
@@ -297,7 +360,7 @@ export default function StripEditor({ photos, onReset }: Props) {
                 dateLabel={dateLabel}
                 appearance={appearance}
                 captureTarget={strip}
-                onPhotoLoad={(uri) => setLoadedPhotos((loaded) => loaded.includes(uri) ? loaded : [...loaded, uri])}
+                onPhotoLoad={recordPhotoLoad}
                 onPhotoError={() => setMessage('A photo could not load. Start over to try again.')}
                 decorationKey={decorationKey}
                 onDecorationLoad={(key) => setLoadedDecorations((loaded) => loaded.includes(key) ? loaded : [...loaded, key])}
@@ -381,8 +444,8 @@ const styles = StyleSheet.create({
   stackedControls: { flex: 0, width: '100%' },
   stripColumn: { width: '56%', borderRadius: 4, boxShadow: '0 3px 10px #522b3526' },
   controls: { flex: 1, minWidth: 0, gap: 8, padding: 7, borderRadius: 14, backgroundColor: boothColors.pink },
-  tabRow: { flexDirection: 'row', gap: 6 },
-  tab: { flex: 1, minHeight: 44, justifyContent: 'center', borderRadius: 12, backgroundColor: boothColors.pink },
+  tabRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
+  tab: { flexGrow: 1, flexBasis: 54, minHeight: 44, justifyContent: 'center', borderRadius: 12, backgroundColor: boothColors.pink },
   activeTab: { backgroundColor: boothColors.cherry },
   tabLabel: { flexShrink: 1, fontWeight: '700', color: boothColors.ink, textAlign: 'center' },
   activeTabLabel: { color: '#fff' },
