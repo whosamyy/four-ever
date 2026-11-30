@@ -1,6 +1,6 @@
 import { router } from 'expo-router';
 import type { ReactNode } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { GestureDetector, type Gesture } from 'react-native-gesture-handler';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
@@ -21,8 +21,8 @@ export function BoothPage({ title, subtitle, adjustForKeyboard = false, scrollGe
   const scroll = (
     <ScrollView
       automaticallyAdjustKeyboardInsets={adjustForKeyboard}
-      keyboardDismissMode={adjustForKeyboard ? 'on-drag' : 'none'}
       keyboardShouldPersistTaps="handled"
+      keyboardDismissMode={adjustForKeyboard ? (Platform.OS === 'ios' ? 'interactive' : 'on-drag') : 'none'}
       contentContainerStyle={styles.scroll}>
       <View style={styles.content}>
         {router.canGoBack() && (
@@ -52,6 +52,7 @@ export function BoothButton({ label, onPress, disabled, secondary }: {
   return (
     <Pressable
       accessibilityRole="button"
+      accessibilityState={{ disabled }}
       disabled={disabled}
       onPress={onPress}
       style={({ pressed }) => [

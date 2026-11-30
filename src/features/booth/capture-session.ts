@@ -49,6 +49,7 @@ type SessionOptions = {
   signal: AbortSignal;
   settings?: BoothSettings;
   takePhoto: () => Promise<string>;
+  discardPhoto?: (uri: string) => void;
   onTick: (seconds: number, pose: string) => void;
   onTakingPhoto: () => void;
   onCaptured: (count: number) => void;
@@ -73,30 +74,35 @@ function wait(ms: number, signal: AbortSignal) {
 }
 
 export async function captureSession({
-  signal, settings = defaultBoothSettings, takePhoto, onTick, onTakingPhoto, onCaptured,
+  signal, settings = defaultBoothSettings, takePhoto, discardPhoto, onTick, onTakingPhoto, onCaptured,
 }: SessionOptions): Promise<string[] | null> {
   const photos: string[] = [];
   const remainingPoses = settings.posePack === 'Random'
     ? [...new Set(Object.values(posePacks).flat())]
     : [...posePacks[settings.posePack]];
 
-  for (let index = 0; index < PHOTO_COUNT; index++) {
-    const [pose] = remainingPoses.splice(Math.floor(Math.random() * remainingPoses.length), 1);
-    for (let seconds = settings.seconds; seconds > 0; seconds--) {
+  let handedOff = false;
+  try {
+    for (let index = 0; index < PHOTO_COUNT; index++) {
+      const [pose] = remainingPoses.splice(Math.floor(Math.random() * remainingPoses.length), 1);
+      for (let seconds = settings.seconds; seconds > 0; seconds--) {
+        if (signal.aborted) return null;
+        onTick(seconds, pose);
+        await wait(1000, signal);
+      }
+
       if (signal.aborted) return null;
-      onTick(seconds, pose);
-      await wait(1000, signal);
+      onTakingPhoto();
+      photos.push(await takePhoto());
+      if (signal.aborted) return null;
+      onCaptured(photos.length);
+      await wait(FLASH_DURATION_MS, signal);
     }
 
     if (signal.aborted) return null;
-    onTakingPhoto();
-    const uri = await takePhoto();
-    if (signal.aborted) return null;
-
-    photos.push(uri);
-    onCaptured(photos.length);
-    await wait(FLASH_DURATION_MS, signal);
+    handedOff = true;
+    return photos;
+  } finally {
+    if (!handedOff) photos.forEach((uri) => discardPhoto?.(uri));
   }
-
-  return signal.aborted ? null : photos;
 }

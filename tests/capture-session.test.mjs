@@ -69,6 +69,7 @@ test('cancelling an in-flight capture ignores its late result', async (t) => {
   const controller = new AbortController();
   const capture = Promise.withResolvers();
   let shutterStarted = false;
+  const discarded = [];
   const result = captureSession({
     signal: controller.signal,
     takePhoto: () => {
@@ -78,6 +79,7 @@ test('cancelling an in-flight capture ignores its late result', async (t) => {
     onTick() {},
     onTakingPhoto() {},
     onCaptured: () => assert.fail('Late photo updated progress'),
+    discardPhoto: (uri) => discarded.push(uri),
   });
 
   for (let second = 0; second < 3; second++) {
@@ -87,4 +89,27 @@ test('cancelling an in-flight capture ignores its late result', async (t) => {
   controller.abort();
   capture.resolve('late-photo');
   assert.equal(await result, null);
+  assert.deepEqual(discarded, ['late-photo']);
+});
+
+test('a failed shutter disposes the files captured earlier in that session', async (t) => {
+  t.mock.timers.enable({ apis: ['setTimeout'] });
+  const discarded = [];
+  const failure = new Error('shutter failed');
+  let attempts = 0;
+  const session = captureSession({
+    signal: new AbortController().signal,
+    takePhoto: async () => {
+      if (++attempts === 1) return 'first-photo';
+      throw failure;
+    },
+    discardPhoto: (uri) => discarded.push(uri),
+    onTick() {}, onTakingPhoto() {}, onCaptured() {},
+  });
+  const rejected = assert.rejects(session, failure);
+  for (let second = 0; second < 3; second++) await advance(t.mock.timers, 1000);
+  await advance(t.mock.timers, 180);
+  for (let second = 0; second < 3; second++) await advance(t.mock.timers, 1000);
+  await rejected;
+  assert.deepEqual(discarded, ['first-photo']);
 });

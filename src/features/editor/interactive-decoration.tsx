@@ -59,7 +59,7 @@ export default function InteractiveDecoration({
     if (value) scheduleOnRN(onFinish, id, value);
   }
 
-  const pan = Gesture.Pan().enabled(!disabled).minDistance(3).averageTouches(true)
+  const pan = Gesture.Pan().enabled(!disabled).minDistance(7).averageTouches(true)
     .shouldCancelWhenOutside(false).blocksExternalGesture(scrollGesture)
     .onStart(() => {
       'worklet';

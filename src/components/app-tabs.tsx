@@ -2,16 +2,20 @@ import { NativeTabs } from 'expo-router/native-tabs';
 import { useColorScheme } from 'react-native';
 
 import { Colors } from '@/constants/theme';
+import { boothColors } from '@/features/booth/ui';
 
 export default function AppTabs() {
   const scheme = useColorScheme();
-  const colors = Colors[scheme === 'dark' ? 'dark' : 'light'];
+  const dark = scheme === 'dark';
+  const colors = Colors[dark ? 'dark' : 'light'];
+  const accent = dark ? boothColors.pink : boothColors.cherry;
 
   return (
     <NativeTabs
-      backgroundColor={colors.background}
-      indicatorColor={colors.backgroundElement}
-      labelStyle={{ selected: { color: colors.text } }}>
+      backgroundColor={dark ? colors.background : boothColors.cream}
+      indicatorColor={dark ? colors.backgroundElement : boothColors.pink}
+      iconColor={{ selected: accent }}
+      labelStyle={{ selected: { color: accent } }}>
       <NativeTabs.Trigger name="index">
         <NativeTabs.Trigger.Label>Home</NativeTabs.Trigger.Label>
         <NativeTabs.Trigger.Icon

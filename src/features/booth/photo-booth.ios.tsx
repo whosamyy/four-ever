@@ -5,7 +5,7 @@ import { useReducedMotion } from 'react-native-reanimated';
 import { Animated, AppState, Linking, StyleSheet, Text, View } from 'react-native';
 
 import { captureSession, PHOTO_COUNT } from './capture-session';
-import { useBoothSession } from './session';
+import { discardCapture, useBoothSession } from './session';
 import { BoothButton, BoothPage, boothColors } from './ui';
 
 export default function PhotoBooth() {
@@ -86,6 +86,7 @@ export default function PhotoBooth() {
           if (!photo?.uri) throw new Error('Camera returned no image');
           return photo.uri;
         },
+        discardPhoto: discardCapture,
         onTick(seconds, suggestion) {
           setPose(suggestion);
           setCountdown(seconds);
@@ -106,6 +107,8 @@ export default function PhotoBooth() {
       if (photos && !controller.signal.aborted && AppState.currentState === 'active') {
         setPhotos(photos);
         router.replace('/preview');
+      } else {
+        photos?.forEach(discardCapture);
       }
     } catch {
       if (!controller.signal.aborted) {

@@ -10,7 +10,7 @@ export default function PreviewScreen() {
   const continueSession = useDiscardSession(photos.length > 0);
 
   return (
-    <BoothPage title="Your four shots" subtitle={photos.length ? 'In the order you took them.' : 'Take a session to preview it here.'}>
+    <BoothPage title="Your four shots" subtitle={photos.length ? undefined : 'Take a session to preview it here.'}>
       {!!photos.length && (
         <View style={styles.grid}>
           {photos.map((uri, index) => (
@@ -23,19 +23,19 @@ export default function PreviewScreen() {
           ))}
         </View>
       )}
+      {!!photos.length && (
+        <BoothButton label="Decorate your strip" onPress={() => continueSession(() => router.replace('/editor'))} />
+      )}
       <BoothButton
         label={photos.length ? 'Retake session' : 'Open booth'}
         secondary={!!photos.length}
         onPress={() => router.replace('/booth')}
       />
-      {!!photos.length && (
-        <BoothButton label="Continue to strip editor" onPress={() => continueSession(() => router.replace('/editor'))} />
-      )}
     </BoothPage>
   );
 }
 
 const styles = StyleSheet.create({
-  grid: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', rowGap: 8 },
-  photo: { width: '49%', aspectRatio: 4 / 3, backgroundColor: boothColors.pink, borderRadius: 8 },
+  grid: { padding: 8, borderRadius: 14, backgroundColor: boothColors.pink, flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', rowGap: 8 },
+  photo: { width: '49%', aspectRatio: 3 / 2, backgroundColor: boothColors.pink, borderRadius: 8 },
 });

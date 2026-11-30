@@ -14,15 +14,22 @@ The name Four Ever comes from the four photos taken in each session and the idea
 - Front and back camera support
 - Customizable countdowns and pose suggestions
 - 15 decorative themes and 26 illustrated stickers
-- Sticker positioning, resizing, and rotation
+- Freely draggable stickers with resizing, rotation, and layering
+- 10 photo filters with adjustable intensity
 - Classic vertical strips and 2×2 collages
+- Customizable text with different fonts, colors, sizes, and styles
 - Custom captions and date stamps
+- Animated photo strip printing
 - Save and share photo strips as PNGs
 - A personal Memories gallery that saves photos even after closing the app
 
 ## What I'm Most Proud Of
 
 My favorite part of the app is definitely the photo strip editor. It originally only had different background colors and emoji stickers, which I thought looked pretty boring. I kept experimenting with different themes, patterns, and illustrations until the strips looked like something I would actually want to save.
+
+I later added filters, draggable stickers, and customizable text because I wanted users to have more freedom when decorating their strips.
+
+I also really like the printing animation. I thought it would be cute to have the finished strip come out of a little virtual printer, just like at an actual photo booth.
 
 I'm also proud of the layout function I worked on. I generalized the original geometry function to support both vertical strips and 2×2 collages and added validation for invalid inputs.
 
@@ -49,15 +56,20 @@ npx expo start --go --tunnel
 
 1. Enter the photo booth and choose your settings.
 2. Take four photos and review them.
-3. Choose a layout and decorate your photo strip.
-4. Generate the finished strip.
-5. Save it to Photos, share it, or keep it in Memories.
+3. Choose a layout, theme, and photo filter.
+4. Decorate your strip with stickers and custom text.
+5. Generate the finished strip and watch it print.
+6. Save it to Photos, share it, or keep it in Memories.
 
 ## Technical Details
 
 I built Four Ever using React Native, Expo, and TypeScript.
 
-Expo Camera handles the photo capture. The editor uses a geometry function to calculate where each photo belongs based on the selected layout. React Native View Shot captures the decorated canvas as a PNG.
+Expo Camera handles the photo capture. The editor uses a geometry function to calculate where each photo belongs based on the selected layout.
+
+Skia is used to apply filters to the photos without changing the original images. Stickers and text use positions relative to the canvas so they can adjust when the layout changes.
+
+React Native View Shot captures the decorated canvas as a PNG, which is also used in the printing animation.
 
 I used SQLite to store information about saved memories, such as their captions, dates, themes, and image paths. The actual images are stored locally in the app's documents directory.
 
@@ -67,7 +79,7 @@ Four Ever does not require an account, API keys, or an external backend. Photos 
 
 ## Testing
 
-The project has 13 passing automated tests covering things like capture sequencing, cancellation, layout geometry, input validation, and sticker placement.
+The project currently has 23 passing automated tests covering things like capture sequencing, cancellation, layout geometry, input validation, filters, sticker placement, and text customization.
 
 ```bash
 npm test
@@ -79,7 +91,7 @@ I also tested the app on my iPhone throughout development. GitHub Actions is con
 
 ## Limitations
 
-Stickers currently use preset positions rather than freeform dragging. I would like to add draggable stickers, photo filters, and individual photo retakes in the future.
+Users currently have to retake the entire session instead of being able to retake individual photos. I would also like to add an option to import existing photos from the camera roll and create shared albums with friends.
 
 The standalone app icon and splash screen have not been verified outside of Expo Go.
 
@@ -88,3 +100,5 @@ The standalone app icon and splash screen have not been verified outside of Expo
 I used ChatGPT and Codex throughout this project. I mostly used ChatGPT for brainstorming, design ideas, and understanding code, while I used Codex for implementation, debugging, and testing.
 
 I developed the app in smaller milestones instead of generating everything at once. I worked on the layout geometry and input validation with ChatGPT's guidance, and Codex helped with testing and integration.
+
+I made a lot of design decisions throughout the project and gave AI feedback whenever something didn't look or work the way I wanted.

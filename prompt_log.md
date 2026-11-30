@@ -2092,3 +2092,115 @@ Pause after completing this stage for my final device testing before making any 
 
 - The student approved the final text customization stage and requested a pause for their iPhone test. The student's layout geometry and validation remain unchanged.
 - Codex implemented independent text elements, font previews and licensing, text styling and caption ideas, shared gesture bounds and layers, and export readiness. Lint, TypeScript, 22 automated tests, and iOS bundling passed. Native visual output and keyboard and gesture behavior are still pending iPhone verification.
+
+## Final visual and reliability review · November 30, 2026
+
+```text
+I approve the Stage 4 implementation. All four major upgrades are now implemented, and I want to focus on final visual polish, usability, and reliability before submission.
+
+
+
+Please conduct a comprehensive final review of Four Ever.
+
+## Visual Design
+
+Review every screen, including Home, booth settings, camera, photo review, editor, printing animation, and Memories.
+
+
+
+Make sure:
+
+- The visual identity is consistent throughout the app.
+- Typography, spacing, buttons, and colors feel intentional.
+- The app maintains its cute, nostalgic Korean photo booth aesthetic.
+- Screens do not feel cluttered or overly text-heavy.
+- The printing animation feels smooth and satisfying.
+- The editor feels like a polished digital scrapbook studio.
+
+Make targeted visual improvements where necessary, but do not completely redesign working screens.
+
+## Editor Usability
+
+Pay particular attention to the editor now that it has more customization features.
+
+- Keep the photo strip preview large enough for comfortable dragging and resizing.
+- Make Themes, Layout, Filters, Stickers, and Text easy to navigate.
+- Ensure users can intuitively select and manipulate individual elements.
+- Make text and sticker editing controls easy to reach.
+- Check keyboard handling and scrolling.
+- Ensure buttons and controls fit comfortably on smaller iPhones.
+- Avoid accidental sticker movement when scrolling.
+- Make loading and processing states clear.
+
+## Final Regression Testing
+
+Verify that all existing features work together correctly:
+
+- Automatic four-photo capture and countdown settings.
+- Pose packs and session cancellation.
+- Both photo layouts.
+- All 15 decorative themes.
+- All 26 illustrated stickers.
+- All 10 photo filters and intensity controls.
+- Sticker dragging, resizing, rotation, duplication, and layering.
+- Multiple customizable text elements.
+- Font loading and text styling.
+- Animated printing and Skip animation.
+- PNG export fidelity.
+- Keep decorating state preservation.
+- Saving, sharing, and SQLite Memories persistence.
+- Unsaved-change detection.
+
+Check for potential performance issues, stale asynchronous results, memory leaks, temporary file buildup, gesture conflicts, and incorrect canvas measurements.
+
+
+
+Preserve my getStripLayout geometry and validation implementation.
+
+## Technical Verification
+
+Run:
+
+- npm ci
+- npm run lint
+- npx tsc --noEmit
+- npm test
+- iOS bundling
+
+Review the GitHub Actions workflow and make sure it remains compatible with all recent changes.
+
+
+
+Fix actual bugs, but avoid unnecessary refactoring or introducing additional dependencies.
+
+## Documentation
+
+Update SPEC.md, REVIEW\.md, and prompt_log.md, including this prompt verbatim.
+
+
+
+Update the factual technical information in README.md to reflect the four new upgrades and current automated test count. Preserve my existing student-written tone and personal descriptions.
+
+
+
+Do not rewrite my reflection or invent personal experiences.
+
+
+
+Provide a concise summary of:
+
+- Final implemented features.
+- Bugs or usability issues fixed.
+- Actual verification results.
+- Remaining limitations.
+- Final physical iPhone testing checklist.
+- Submission readiness.
+
+My deadline is December 2. Do not introduce any more major features. Prioritize having a beautiful, reliable, submission-ready app.
+```
+
+### Work recorded
+
+- The student approved Stage 4 and requested a final polish pass before submission. The student's geometry and validation remain unchanged. The student's current personal README and reflection edits were preserved.
+- Codex reviewed the source for each screen and traced camera, editor, filter, printing, export, and SQLite lifecycles. This pass fixed abandoned camera-file cleanup, adjusted the review and print layouts, and polished editor and native navigation feedback. The README test count was updated.
+- A clean locked install, lint, typecheck, all 23 automated tests, and final iOS bundling passed. The pushed Stage 4 commit passed hosted Actions. A hosted run for the polish changes and final physical iPhone verification remain pending.

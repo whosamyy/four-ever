@@ -1,6 +1,6 @@
 import { useFonts } from 'expo-font';
 import { useCallback, useEffect, useRef, useState, type ElementRef } from 'react';
-import { Image, Linking, Platform, Pressable, StyleSheet, Switch, Text, TextInput, View } from 'react-native';
+import { Image, Keyboard, Linking, Platform, Pressable, StyleSheet, Switch, Text, TextInput, View } from 'react-native';
 import type { Gesture } from 'react-native-gesture-handler';
 import { useReducedMotion, useSharedValue } from 'react-native-reanimated';
 import { captureRef, releaseCapture } from 'react-native-view-shot';
@@ -107,10 +107,11 @@ export default function StripEditor({ photos, onReset, scrollGesture }: Props) {
   const requiredDecorations = [`${decorationKey}:mark`, ...stickerItems.map(({ id }) => `sticker-${id}`)];
   if (appearance.decoration.pattern) requiredDecorations.push(`${decorationKey}:pattern`);
   if (appearance.decoration.cornerMark) requiredDecorations.push(`${decorationKey}:corner`);
+  const photosReady = selectedPhotos?.length === PHOTO_COUNT
+    && selectedPhotos.every((uri) => loadedPhotos[photoLoadKey]?.includes(uri));
+  const artworkReady = requiredDecorations.every((key) => loadedDecorations.includes(key));
   const readyToGenerate = textFontsReady(details.elements, fontsLoaded) && !decorationMoving && isCanvasMeasured(stripSize, canvasRevision)
-    && selectedPhotos?.length === PHOTO_COUNT
-    && selectedPhotos.every((uri) => loadedPhotos[photoLoadKey]?.includes(uri))
-    && requiredDecorations.every((key) => loadedDecorations.includes(key));
+    && !!photosReady && artworkReady;
 
   useEffect(() => {
     mounted.current = true;
@@ -315,6 +316,7 @@ export default function StripEditor({ photos, onReset, scrollGesture }: Props) {
     });
     if (!locked) return;
 
+    Keyboard.dismiss();
     try {
       await run(async () => {
         const uri = await captureRef(target, { format: 'png', result: 'tmpfile' });
@@ -450,7 +452,8 @@ export default function StripEditor({ photos, onReset, scrollGesture }: Props) {
           )}
           {tab === 'Layout' && <LayoutControls selected={selectedLayout} disabled={controlsDisabled} onSelect={selectLayout} />}
           <BoothButton
-            label={busy ? 'Generating…' : 'Generate strip'}
+            label={busy ? 'Generating…' : selectedPhotos && (!photosReady || !artworkReady) && !message
+              ? 'Loading preview…' : 'Generate strip'}
             disabled={controlsDisabled || !readyToGenerate}
             onPress={generateStrip}
           />

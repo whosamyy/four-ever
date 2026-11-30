@@ -14,7 +14,7 @@ export default function PrintReveal({ output, onFinish }: {
   const [loaded, setLoaded] = useState(false);
   const [feed] = useState(() => new Animated.Value(0));
   const [glint] = useState(() => new Animated.Value(0));
-  const paper = getPrintSize(output.aspectRatio, Math.min(196, window.width * 0.54), Math.min(280, window.height * 0.36));
+  const paper = getPrintSize(output.aspectRatio, Math.min(196, window.width * 0.54), Math.min(280, window.height * (window.fontScale > 1.3 ? 0.29 : 0.36)));
 
   useEffect(() => {
     if (!loaded) return;
@@ -64,7 +64,6 @@ export default function PrintReveal({ output, onFinish }: {
               <Image accessible={false} source={require('@/assets/decorations/sparkle.png')} style={styles.sparkle} />
             </Animated.View>
           </View>
-          <Text style={styles.caption}>A little moment, forever.</Text>
         </View>
         <View style={styles.skip}>
           <BoothButton label="Skip animation" secondary onPress={onFinish} />
@@ -78,7 +77,6 @@ const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: boothColors.cream, justifyContent: 'space-evenly', paddingHorizontal: 24 },
   presentation: { alignItems: 'center', gap: 14 },
   title: { fontFamily: 'Georgia', fontSize: 26, fontWeight: '700', color: boothColors.cherry, textAlign: 'center' },
-  caption: { color: boothColors.ink, textAlign: 'center' },
   scene: { alignItems: 'center', width: '100%' },
   printer: {
     width: '90%', maxWidth: 288, backgroundColor: boothColors.pink, borderColor: boothColors.cherry,
