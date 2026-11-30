@@ -205,3 +205,11 @@ Four Ever CI runs on each push and pull request with Node 24.13.1, `npm ci`, lin
 The demo platform is a physical iPhone in SDK 58-compatible Expo Go. The in-app branded launch is visible there. Verification of the installed icon, system splash, and app-specific native permission descriptions requires a native build. The course accepts a working phone demo with local run instructions.
 
 The student writes the README and separate reflection. The portfolio, short device video, submission form, and oral exam remain student responsibilities. The complete readiness and device checklist is in REVIEW.md.
+
+## Post-Milestone 6 polish · November 30, 2026
+
+1. **Animated printing.** The editor generates and validates the actual PNG before opening the printer. The release animation shows that file at its own aspect ratio. Skip and Reduce Motion lead to the standard result. The same captured URI feeds Photos, the share sheet, and Memories.
+2. **Filters.** Prototype one local, size-bounded Skia transform first. Keep original photo URIs, cache derived results, and test the transformed bitmap through the existing native view capture on iPhone. Proceed to the full palette when preview/export parity, processing time, and cleanup are verified. A stale filter job must never replace a newer selection.
+3. **Stickers.** Use the installed gesture tools for sticker-body dragging and normalized positions. Begin with explicit size and rotation controls, individual selection, duplication, deletion, and layer order. Verify drag-versus-scroll handling and keep editor selection affordances outside the captured view. Preserve accessible preset positions.
+4. **Text.** Model separately editable elements with normalized positions, a curated palette, existing system fonts where possible, and the same gesture/export boundary. Preserve the date stamp and current caption. Any bundled font must be licensed and ready before export.
+5. **Regression.** Verify both layouts, old Memories, original-photo integrity, export parity, cleanup, and small-screen interactions. Run lint, typecheck, and tests at each stage and preserve a known working demo build.

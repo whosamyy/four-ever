@@ -1444,3 +1444,213 @@ Do not modify any application code or unrelated files.
 ```
 
 Codex checked the official assignment and created a blank worksheet with six answer spaces, the overall word-count guidance, and a link to the exact questions. All reflection answers remain for the student to write independently.
+
+## November 30, 2026 - Post-milestone polish request and printing
+
+### Verbatim user prompt
+
+```text
+I want to make Four Ever more interactive, creative, and polished by adding four new features: animated photo strip printing, photo filters, freely draggable stickers, and expanded text customization.
+
+Build upon the existing application rather than redesigning everything. Preserve the 15 decorative themes, 26 illustrated stickers, both photo layouts, camera workflow, and SQLite Memories gallery.
+
+## 1. Animated Photo Strip Printing
+
+I want generating a photo strip to feel like receiving a physical print from a real Korean photo booth.
+
+When the user taps Generate strip:
+- Generate the actual customized PNG using the existing export system.
+- Show a cute illustrated vintage photo booth printer.
+- Animate the finished photo strip slowly sliding out of the printer.
+- Add subtle mechanical movement, sparkles, and a satisfying reveal animation.
+- Add optional printing sounds and gentle haptic feedback if supported.
+- Display cute messages such as "Printing your memories..." and "A little moment, forever."
+- Transition smoothly to the finished photo strip and existing save/share options.
+- Include an option to skip the animation.
+
+The printer should match Four Ever's cream, pastel pink, and cherry-red aesthetic. Make it visually charming and distinctive rather than using a generic loading spinner.
+
+The animation should display the actual photo strip the user created, not a placeholder.
+
+## 2. Photo Filters
+
+Add a Filters tab to the photo strip editor.
+
+I want a curated collection of aesthetically pleasing filters inspired by Korean photo booths and vintage digital cameras.
+
+Include:
+- Original: unchanged photo
+- Soft Film: soft contrast and slightly faded colors
+- Strawberry: subtle rosy tones
+- Golden Hour: warm, golden colors
+- Disposable Camera: nostalgic film tones
+- Classic B&W: black and white
+- Dreamy: soft, light pastel tones
+- Vintage: slightly faded retro colors
+
+Show thumbnail previews of the filters using the user's actual photos.
+
+Allow users to:
+- Preview filters immediately.
+- Apply a filter to all four photos.
+- Adjust filter intensity if feasible.
+- Restore the original photos.
+
+Filters should affect only the photographs, not the frame, stickers, captions, or decorative artwork.
+
+Investigate using React Native Skia or another reliable approach compatible with the existing Expo SDK and Expo Go. Verify compatibility before adding dependencies.
+
+Preserve the original captured images. Avoid repeatedly processing an already filtered image, and clean up unnecessary temporary files.
+
+The exported PNG must contain the actual filtered photos and match the live preview. Do not implement filters that only appear visually in the editor but disappear during export.
+
+Start with a small technical prototype if necessary to verify performance and export fidelity before implementing the full collection.
+
+## 3. Freely Draggable Stickers
+
+Replace the limitations of preset-only sticker placement with an interactive decorating experience.
+
+Users should be able to:
+- Tap an illustrated sticker to add it to the strip.
+- Drag it anywhere within the photo strip.
+- Place stickers over photos, borders, and the footer.
+- Resize stickers using pinch gestures or visible resize controls.
+- Rotate stickers using gestures or rotation controls.
+- Select individual stickers by tapping them.
+- Delete selected stickers.
+- Duplicate stickers.
+- Move stickers in front of or behind other stickers.
+
+When a sticker is selected, show a subtle selection outline and intuitive editing controls.
+
+Tapping outside the sticker should deselect it.
+
+Make the interaction feel similar to decorating an Instagram Story or digital scrapbook.
+
+Technical requirements:
+- Store sticker coordinates relative to the canvas rather than using absolute screen coordinates.
+- Support both Classic Strip and 2×2 Collage layouts.
+- Preserve sticker positions appropriately when canvas dimensions change.
+- Prevent stickers from accidentally becoming completely inaccessible outside the canvas.
+- Handle conflicts between dragging stickers and scrolling the editor.
+- Hide selection outlines, resize handles, and editing controls from exported PNGs.
+- Preserve all sticker transformations when tapping Keep decorating.
+- Include sticker transformations in unsaved-change detection.
+
+Reuse the existing 26 illustrated sticker assets. Do not replace them with emojis.
+
+Keep the existing preset positioning controls as an optional accessible alternative if useful.
+
+Investigate the existing gesture dependencies before introducing new ones. Use the simplest reliable approach compatible with Expo Go.
+
+## 4. Expanded Text Customization
+
+I want users to have more creative freedom over the text on their photo strips.
+
+Expand the Text tab to support:
+- Custom captions and titles.
+- Multiple independent text elements.
+- Different font styles.
+- Text color selection.
+- Adjustable font size.
+- Text alignment.
+- Optional bold and italic styling where supported.
+- Dragging text to different positions on the strip.
+- Editing and deleting individual text elements.
+- Optional text rotation.
+- Existing date stamp functionality.
+
+Include a curated selection of font styles, such as:
+- Elegant serif
+- Handwritten
+- Retro typewriter
+- Cute rounded
+- Clean minimal
+- Playful bold
+
+Use locally bundled, appropriately licensed fonts if additional fonts are needed. Make sure fonts finish loading before exporting.
+
+Offer a cute, cohesive color palette while allowing users to choose custom text colors if practical.
+
+Provide optional quick caption suggestions, such as:
+- Better together
+- Four little moments
+- My favorite people
+- A day to remember
+- With you
+- Forever looks good on us
+- Just us being us
+
+Keep text readable, especially against photos and patterned backgrounds. Consider an optional text background or outline.
+
+All text styling and positioning must appear correctly in the exported PNG.
+
+## 5. Editor Usability
+
+Organize the customization interface into:
+- Themes
+- Layout
+- Filters
+- Stickers
+- Text
+
+Keep the photo strip preview prominent and make it large enough for direct manipulation.
+
+If the existing side-by-side workbench is too cramped for dragging stickers and text, consider a larger canvas with a compact editing panel underneath.
+
+Make the editor feel like a cute digital scrapbook studio, not a complicated professional editing tool.
+
+Maintain the existing Four Ever visual identity. Avoid generic dashboards, excessive cards, and unnecessary visual clutter.
+
+## 6. Technical Requirements
+
+- Maintain compatibility with the existing Expo SDK and Expo Go on my physical iPhone.
+- Preserve all existing working features.
+- Preserve my getStripLayout geometry and validation implementation.
+- Reuse the existing preview and export infrastructure wherever possible.
+- Preserve SQLite persistence and previously saved memories.
+- Avoid unnecessary dependencies and major architectural rewrites.
+- Keep photo processing entirely local on the device.
+- Handle image loading, gesture interactions, asynchronous operations, and temporary file cleanup safely.
+- Ensure all customization state is preserved when returning to the editor.
+- Ensure saved and shared PNGs match the final composition.
+
+## 7. Implementation Workflow
+
+Implement these features incrementally in this order:
+
+1. Animated printing reveal.
+2. Photo filter prototype and implementation.
+3. Interactive sticker positioning and transformations.
+4. Expanded text customization.
+5. Final editor usability review and regression testing.
+
+Before implementing, inspect the current codebase and identify the technical risks, especially with filters, gestures, canvas measurements, and PNG export.
+
+For each stage:
+- Make focused changes.
+- Run lint, typecheck, and automated tests.
+- Explain how I can test the feature on my iPhone.
+- Document any limitations.
+- Do not claim physical-device tests have passed until I confirm them.
+
+If a feature cannot be implemented reliably within Expo Go, explain the limitation and propose a simpler alternative rather than breaking the existing app.
+
+## 8. Coursework and Documentation
+
+Update SPEC.md, REVIEW.md, and prompt_log.md throughout development, including this prompt verbatim.
+
+Accurately distinguish my contributions from AI-generated implementations.
+
+Update automated tests to cover filter selection, sticker transformations, text customization, and export readiness where appropriate.
+
+Keep GitHub Actions CI passing.
+
+My project deadline is December 2, so prioritize a polished, reliable implementation over unnecessary complexity.
+
+First present a focused implementation plan and feasibility assessment, then begin with the animated printing feature.
+```
+
+- The student requested a staged polish pass. Their existing strip geometry and validation remain intact. No new student code or physical-device outcomes were supplied for this stage.
+- OpenAI Codex (GPT-6 family, exact variant unavailable) checked the versioned SDK references, planned the later stages, and implemented the printing reveal and aspect-ratio regression test. The reveal reuses the existing generated PNG and capture lifecycle.
+- Lint, typecheck, and all 14 tests passed locally. The printing reveal awaits iPhone verification. No hosted run has been started for these local edits.

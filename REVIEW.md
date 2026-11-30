@@ -321,3 +321,19 @@ The [official assignment](https://www.cs.cmu.edu/~113/project3.html) lists a dea
 - Suggested demo sequence: open Four Ever on the iPhone, show timer and pose settings, capture, then demonstrate Classic Strip and 2×2 Collage. Add a theme and sticker, generate the PNG, save to Memories, and reopen it. Explain the rectangle math you wrote and how the app uses SQLite metadata and the local PNG. Upload to YouTube or Drive and verify guest access before using the link.
 - Oral exam prep: explain your geometry function and input validation from source, including row-major ordering and gutters. Trace from shutter cancellation to editor, measured canvas, PNG, and SQLite. Be ready to explain the test cases, preset positioning tradeoff, and the division between your work and AI assistance. Review the commit and prompt log for actual iterations you can discuss.
 - Before the deadline: check the latest pushed SHA is green in Actions, README and separate reflection are in the public repo, portfolio and video links work signed out, and the official submission form receives the repository and video URLs.
+
+## Post-Milestone 6 polish · Stage 1 printing
+
+- Added a vintage-printer reveal after the existing canvas capture succeeds. It waits for the actual PNG to load, feeds it through a clipped paper slot, and reveals illustrated sparkles. Skip opens the existing result, and iOS Reduce Motion opens the result directly. The existing temporary file and export lifecycle is shared by both paths.
+- No runtime dependencies were added. Printing is quiet in this pass. Optional sound and gentle haptics were deferred to preserve the existing dependency graph.
+- The remaining stages are planned in SPEC.md. SDK 58 includes Skia in Expo Go. Filter reliability still requires a device prototype using a processed bitmap in the existing export path. Gestures must account for canvas coordinates, hit testing, scrolling, and exclusion of editor chrome from PNGs.
+- Local lint, typecheck, and 14 automated tests passed. The added test checks aspect-preserving fit for tall and wide prints. No iPhone tests were run for this stage. Hosted CI runs when the changes are committed and pushed.
+
+### Printing iPhone checks
+
+1. Open Four Ever with `npx expo start --go --tunnel`. Capture four distinguishable photos and decorate a Classic Strip.
+2. Tap **Generate strip**. Check that the actual customized strip feeds out of the printer with all four photos and its footer. Let the animation finish, then save or share the result.
+3. Tap **Keep decorating**, switch to 2×2 Collage, and generate again. Tap **Skip animation** while the print is moving and confirm the result appears intact. Save to Memories and reopen it.
+4. Turn on iOS Reduce Motion, reopen the Expo Go project, and generate another strip. Confirm it opens directly in the standard result with the existing export options.
+
+iOS bundling also passed. The initial local typecheck needed the missing TypeScript DOM declaration restored from the prior clean-install copy. The rerun passed.

@@ -1,5 +1,6 @@
-import { useEffect, useRef, useState, type ElementRef } from 'react';
+import { useCallback, useEffect, useRef, useState, type ElementRef } from 'react';
 import { Image, Linking, Platform, Pressable, StyleSheet, Switch, Text, TextInput, useWindowDimensions, View } from 'react-native';
+import { useReducedMotion } from 'react-native-reanimated';
 import { captureRef, releaseCapture } from 'react-native-view-shot';
 
 import { PHOTO_COUNT } from '@/features/booth/capture-session';
@@ -12,6 +13,7 @@ import type { LayoutMode } from '@/features/strip-layout';
 
 import { isCanvasMeasured } from './canvas-measurement';
 import LayoutControls from './layout-controls';
+import PrintReveal from './print-reveal';
 import { StickerControls, StickerInspector, type StickerPackId, type StickerUpdate } from './sticker-controls';
 import StripCanvas from './strip-canvas';
 import { decorations, type StickerId, type StripAppearance, type StripDetails } from './strip-design';
@@ -24,6 +26,9 @@ type Props = {
 };
 
 export default function StripEditor({ photos, onReset }: Props) {
+  const reduceMotion = useReducedMotion();
+  const [printing, setPrinting] = useState(false);
+  const finishPrinting = useCallback(() => setPrinting(false), []);
   const viewport = useWindowDimensions();
   const stackControls = viewport.width < 365 || viewport.fontScale >= 1.3;
   const strip = useRef<ElementRef<typeof View>>(null);
@@ -190,6 +195,7 @@ export default function StripEditor({ photos, onReset }: Props) {
       }
       captureUri.current = uri;
       setOutput({ uri, aspectRatio: stripSize.width / stripSize.height });
+      if (!reduceMotion) setPrinting(true);
     }, 'Could not generate the strip. Try again.');
   }
 
@@ -352,6 +358,7 @@ export default function StripEditor({ photos, onReset }: Props) {
           />
         </>
       )}
+      {output && printing && <PrintReveal output={output} onFinish={finishPrinting} />}
       {!!message && <Text accessibilityLiveRegion="polite" style={styles.message}>{message}</Text>}
       {showSettings && (
         <BoothButton
