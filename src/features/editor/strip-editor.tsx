@@ -25,6 +25,8 @@ import { rasterizeInk, supportsDrawing } from './drawing-skia';
 import { editorFonts } from './editor-fonts';
 import FilterControls from './filter-controls';
 import LayoutControls from './layout-controls';
+import { supportsLiveMemory } from './live-memory';
+import LiveStudio from './live-studio';
 import {
   defaultFilterSelection, normalizeFilterIntensity, photoFilters, selectFilterPhotos, selectPhotoFilter,
   type FilterSelection, type PhotoFilter,
@@ -55,6 +57,7 @@ export default function StripEditor({ photos, onReset, scrollGesture }: Props) {
   const [printing, setPrinting] = useState(false);
   const finishPrinting = useCallback(() => setPrinting(false), []);
   const strip = useRef<ElementRef<typeof View>>(null);
+  const [studioOpen, setStudioOpen] = useState(false);
   const captureUri = useRef<string | null>(null);
   const mounted = useRef(false);
   const nextElementId = useRef(0);
@@ -435,6 +438,9 @@ export default function StripEditor({ photos, onReset, scrollGesture }: Props) {
           )}
           <BoothButton secondary label={saved ? 'Saved to Photos' : 'Save to Photos'} disabled={busy || saved} onPress={saveStrip} />
           <BoothButton label="Share strip" disabled={busy} onPress={shareStrip} />
+          {supportsLiveMemory && (
+            <BoothButton secondary label="Live Memories studio" disabled={busy || printing} onPress={() => setStudioOpen(true)} />
+          )}
           <BoothButton label="Keep decorating" secondary disabled={busy} onPress={editStrip} />
         </>
       ) : (
@@ -608,6 +614,10 @@ export default function StripEditor({ photos, onReset, scrollGesture }: Props) {
             </View>
           )}
         </>
+      )}
+      {output && studioOpen && (
+        <LiveStudio photos={photos} filter={filterChoice} appearance={appearance} themeName={selectedPreset.name}
+          caption={details.caption} reduceMotion={reduceMotion} onClose={() => setStudioOpen(false)} />
       )}
       {output && printing && <PrintReveal output={output} onFinish={finishPrinting} />}
       {!!message && <Text accessibilityLiveRegion="polite" style={styles.message}>{message}</Text>}

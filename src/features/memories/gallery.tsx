@@ -1,14 +1,21 @@
+import { Image as ExpoImage } from 'expo-image';
 import { router, useFocusEffect } from 'expo-router';
 import { useCallback, useState } from 'react';
 import { Image, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { BoothButton, BoothPage, boothColors } from '@/features/booth/ui';
 
+import { Choice } from '@/features/editor/sticker-controls';
+
 import { listMemories, memoryImageUri, type Memory } from './store';
+
+const galleryFilters = [{ key: 'all', label: 'All' }, { key: 'png', label: 'Photo Strips' },
+  { key: 'gif', label: 'Live Memories' }] as const;
 
 type Entry = { memory: Memory; uri: string | null };
 
 export default function MemoriesGallery() {
+  const [filter, setFilter] = useState<(typeof galleryFilters)[number]['key']>('all');
   const [entries, setEntries] = useState<Entry[] | null>(null);
   const [loadFailed, setLoadFailed] = useState(false);
   const [retry, setRetry] = useState(0);
@@ -33,6 +40,8 @@ export default function MemoriesGallery() {
     }, [retry])
   );
 
+  const visible = entries?.filter(({ memory }) => filter === 'all' || memory.kind === filter);
+
   return (
     <BoothPage title="Memories" subtitle="Your four-cut scrapbook">
       {Platform.OS === 'web' ? (
@@ -52,11 +61,18 @@ export default function MemoriesGallery() {
           <BoothButton label="Enter the booth" onPress={() => router.push('/booth-setup')} />
         </View>
       ) : (
-        <View style={styles.shelf}>
-          {entries.map(({ memory, uri }) => (
-            <MemoryKeepsake key={memory.id} memory={memory} uri={uri} />
-          ))}
-        </View>
+        <>
+          <View style={styles.filters}>
+            {galleryFilters.map(({ key, label }) => (
+              <Choice key={key} label={label} selected={key === filter} disabled={false} onPress={() => setFilter(key)} />
+            ))}
+          </View>
+          {visible?.length ? <View style={styles.shelf}>
+            {visible.map(({ memory, uri }) => (
+              <MemoryKeepsake key={memory.id} memory={memory} uri={uri} />
+            ))}
+          </View> : <Text style={styles.note}>No keepsakes in this collection yet.</Text>}
+        </>
       )}
     </BoothPage>
   );
@@ -64,17 +80,22 @@ export default function MemoriesGallery() {
 
 function MemoryKeepsake({ memory, uri }: Entry) {
   const [imageFailed, setImageFailed] = useState(false);
+  const animated = memory.kind === 'gif';
   const title = memory.caption || memory.theme;
   const date = new Date(memory.createdAt).toLocaleDateString();
 
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel={`Open ${title}, ${date}`}
+      accessibilityLabel={`Open ${animated ? 'Live Memory, ' : ''}${title}, ${date}`}
       onPress={() => router.push({ pathname: '/memory/[id]', params: { id: memory.id } })}
       style={({ pressed }) => [styles.keepsake, pressed && styles.pressed]}>
       <View accessible={false} style={styles.tape} />
-      {uri && !imageFailed ? (
+      {animated && <Text style={styles.badge}>▶ Live Memory</Text>}
+      {uri && !imageFailed ? animated ? (
+        <ExpoImage source={{ uri }} autoplay={false} contentFit="contain" style={styles.liveThumbnail}
+          onError={() => setImageFailed(true)} />
+      ) : (
         <Image source={{ uri }} resizeMode="contain" style={styles.thumbnail} onError={() => setImageFailed(true)} />
       ) : (
         <View style={[styles.thumbnail, styles.missing]}>
@@ -92,6 +113,10 @@ const styles = StyleSheet.create({
   heart: { color: boothColors.cherry, fontSize: 48, textAlign: 'center' },
   emptyTitle: { color: boothColors.cherry, fontFamily: 'Georgia', fontSize: 22, textAlign: 'center' },
   note: { color: boothColors.ink, textAlign: 'center' },
+  filters: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
+  badge: { color: boothColors.cherry, backgroundColor: boothColors.pink, overflow: 'hidden',
+    borderRadius: 9, paddingHorizontal: 6, paddingVertical: 3, marginTop: 5, fontSize: 11, fontWeight: '700' },
+  liveThumbnail: { width: '100%', aspectRatio: 1.1 },
   shelf: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', rowGap: 18, paddingTop: 10 },
   keepsake: {
     width: '48%',

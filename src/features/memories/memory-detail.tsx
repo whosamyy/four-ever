@@ -1,3 +1,4 @@
+import { Image as ExpoImage } from 'expo-image';
 import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { useCallback, useRef, useState } from 'react';
 import { Alert, Image, Linking, StyleSheet, Text } from 'react-native';
@@ -5,7 +6,7 @@ import { Alert, Image, Linking, StyleSheet, Text } from 'react-native';
 import { BoothButton, BoothPage, boothColors } from '@/features/booth/ui';
 
 import { deleteMemory, getMemory, memoryImageUri, type Memory } from './store';
-import { saveStripToPhotos, shareStripImage } from './strip-export';
+import { saveStripToPhotos, shareMemoryFile } from './strip-export';
 
 type Detail = { memory: Memory; uri: string | null };
 
@@ -68,7 +69,7 @@ export default function MemoryDetailScreen() {
   }
 
   function confirmDeletion() {
-    Alert.alert('Delete this memory?', 'This removes the strip from Four Ever. Copies you exported are kept.', [
+    Alert.alert('Delete this memory?', 'This removes the memory from Four Ever. Copies you exported are kept.', [
       { text: 'Cancel', style: 'cancel' },
       {
         text: 'Delete',
@@ -81,10 +82,11 @@ export default function MemoryDetailScreen() {
     ]);
   }
 
+  const animated = detail?.memory.kind === 'gif';
   const uri = imageFailed ? null : detail?.uri;
 
   return (
-    <BoothPage title="A little keepsake" subtitle={detail ? `${detail.memory.theme} · ${new Date(detail.memory.createdAt).toLocaleDateString()}` : undefined}>
+    <BoothPage title={animated ? 'Live Memory' : 'A little keepsake'} subtitle={detail ? `${detail.memory.theme} · ${new Date(detail.memory.createdAt).toLocaleDateString()}` : undefined}>
       {loadFailed ? (
         <>
           <Text accessibilityRole="alert" style={styles.note}>Could not load this memory.</Text>
@@ -102,7 +104,10 @@ export default function MemoryDetailScreen() {
           {!!detail.memory.caption && <Text style={styles.caption}>{detail.memory.caption}</Text>}
           {uri ? (
             <>
-              <Image
+              {animated ? (
+                <ExpoImage accessibilityLabel="Saved animated Live Memory" source={{ uri }}
+                  contentFit="contain" style={styles.animation} onError={() => setImageFailed(true)} />
+              ) : <Image
                 accessibilityLabel="Saved four-photo strip"
                 source={{ uri }}
                 resizeMode="contain"
@@ -111,8 +116,8 @@ export default function MemoryDetailScreen() {
                   if (source.height > 0) setRatio(source.width / source.height);
                 }}
                 onError={() => setImageFailed(true)}
-              />
-              <BoothButton
+              />}
+              {!animated && <BoothButton
                 label={saved ? 'Saved to Photos' : 'Save to Photos'}
                 disabled={busy || saved}
                 onPress={() => run(async () => {
@@ -126,15 +131,15 @@ export default function MemoryDetailScreen() {
                   setSaved(true);
                   setMessage('Saved to Photos.');
                 }, 'Could not save this strip to Photos.')}
-              />
+              />}
               <BoothButton
-                label="Share strip"
+                label={animated ? 'Share or save GIF…' : 'Share strip'}
                 secondary
                 disabled={busy}
                 onPress={() => run(async () => {
-                  const available = await shareStripImage(uri, () => active.current);
+                  const available = await shareMemoryFile(uri, animated ? 'gif' : 'png', () => active.current);
                   if (active.current && !available) setMessage('The share sheet is unavailable on this device.');
-                }, 'Could not share this strip.')}
+                }, 'Could not share this memory.')}
               />
             </>
           ) : (
@@ -153,6 +158,7 @@ export default function MemoryDetailScreen() {
 }
 
 const styles = StyleSheet.create({
+  animation: { width: '100%', aspectRatio: 384 / 352, borderRadius: 10 },
   strip: { alignSelf: 'center', width: '67%' },
   caption: { color: boothColors.cherry, fontFamily: 'Georgia', fontSize: 21, textAlign: 'center' },
   note: { color: boothColors.ink, textAlign: 'center' },

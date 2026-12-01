@@ -1,16 +1,19 @@
 import { Directory, File, Paths } from 'expo-file-system';
 import { openDatabaseAsync, type SQLiteDatabase } from 'expo-sqlite';
 
+import { migrateMemories, type MemoryKind } from './memory-schema';
+
 export type Memory = {
   id: string;
   imagePath: string;
   createdAt: number;
   caption: string;
   theme: string;
+  kind: MemoryKind;
 };
 
 const directoryName = 'memories';
-const columns = 'id, image_path AS imagePath, created_at AS createdAt, caption, theme';
+const columns = 'id, image_path AS imagePath, created_at AS createdAt, caption, theme, kind';
 let database: Promise<SQLiteDatabase> | undefined;
 let writeQueue: Promise<unknown> = Promise.resolve();
 
@@ -18,20 +21,7 @@ async function initialize() {
   const db = await openDatabaseAsync('four-ever.db');
   try {
     const version = await db.getFirstAsync<{ user_version: number }>('PRAGMA user_version');
-    if (version?.user_version === 0) {
-      await db.execAsync(`
-        BEGIN;
-        CREATE TABLE IF NOT EXISTS memories (
-          id TEXT PRIMARY KEY NOT NULL,
-          image_path TEXT UNIQUE NOT NULL,
-          created_at INTEGER NOT NULL,
-          caption TEXT NOT NULL,
-          theme TEXT NOT NULL
-        );
-        PRAGMA user_version = 1;
-        COMMIT;
-      `);
-    }
+    await migrateMemories(version?.user_version ?? 0, (sql) => db.execAsync(sql));
     return db;
   } catch (error) {
     await db.closeAsync().catch(() => undefined);
@@ -70,18 +60,18 @@ export function memoryImageUri(memory: Memory): string | null {
   return file.exists ? file.uri : null;
 }
 
-export function saveMemory(uri: string, caption: string, theme: string) {
+export function saveMemory(uri: string, caption: string, theme: string, kind: MemoryKind = 'png') {
   return write(async () => {
     const source = new File(uri);
     const id = (await source.digest('SHA-256')).toLowerCase();
-    if (!/^[a-f0-9]{64}$/.test(id)) throw new Error('Could not identify the generated strip');
+    if (!/^[a-f0-9]{64}$/.test(id)) throw new Error('Could not identify the generated memory');
 
     const existing = await getMemory(id);
     if (existing && memoryImageUri(existing)) return;
 
     const folder = new Directory(Paths.document, directoryName);
     folder.create({ idempotent: true, intermediates: true });
-    const imagePath = existing?.imagePath ?? `${directoryName}/${id}.png`;
+    const imagePath = existing?.imagePath ?? `${directoryName}/${id}.${kind}`;
     const image = new File(Paths.document, imagePath);
     const staging = new File(folder, `${id}.partial`);
 
@@ -91,8 +81,8 @@ export function saveMemory(uri: string, caption: string, theme: string) {
       if (!existing) {
         const db = await getDatabase();
         await db.runAsync(
-          'INSERT INTO memories (id, image_path, created_at, caption, theme) VALUES (?, ?, ?, ?, ?)',
-          id, imagePath, Date.now(), caption, theme
+          'INSERT INTO memories (id, image_path, created_at, caption, theme, kind) VALUES (?, ?, ?, ?, ?, ?)',
+          id, imagePath, Date.now(), caption, theme, kind
         );
       }
     } catch (error) {

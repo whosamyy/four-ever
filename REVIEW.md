@@ -444,3 +444,37 @@ Run the device checklist on the final commit, then commit and push the polish ch
 4. Add a filter, theme, sticker, and text label. Switch Classic Strip → 2×2 Collage → Classic Strip. Check that the ink reflows proportionally and returns to its original arrangement. Try Generate while a stroke is active and immediately after a stroke or layout change. Generate after the current preview is ready.
 5. Export each layout with marks on a photo, border, and footer. Save to Photos or Files and open the actual PNG. Compare stroke color, opacity, thickness, placement, and the surrounding artwork against the preview. Verify the controls are absent. Watch or skip printing, use **Keep decorating**, and verify strokes and undo history survive.
 6. Save the signed strip to Memories. Force quit and reopen Expo Go, then reopen the Memory. Change only the drawing in an already saved draft and verify that Back warns about unsaved changes.
+
+## Live Memories · Classic Loop GIF prototype
+
+- Skia's installed APIs decode source photos and expose RGBA pixels. The local GIF encoding step uses `gifenc` 1.0.3, a zero-dependency JavaScript encoder, since the current Skia image encoding API outputs still images. No native modules were added. Sources are read one at a time, center-cropped to 320 × 240, and processed with the current filter. The existing capture files are untouched.
+- The prototype writes a GIF only after all four frames are encoded. Cancellation is checked before and after each source read and between frames. A single frame's rasterization and quantization are synchronous. The temporary file is deleted after native sharing completes or fails. Force quitting during sharing may leave a file for the operating system's cache cleanup.
+- The automated test independently decodes the encoded GIF with CanvasKit, checks all four recognizable frame colors in order, checks 350 ms timing on every frame, and validates the GIF header, trailer, and infinite-repeat extension. Separate tests cover cancellation, invalid source count and buffer size, and portrait and landscape crops. Native orientation, actual photo encoding time, share destinations, and playback outside Four Ever on iPhone await device verification.
+- The complete Live Memories interface and database integration remain paused. The existing PNG and SQLite workflows and the student-authored `getStripLayout` remain unchanged.
+
+Local lint, typecheck, all 29 automated tests, and iOS bundling passed.
+
+### Physical iPhone verification
+
+1. Run `npm ci`, then `npx expo start --go --tunnel`. Scan the QR code in SDK 58-compatible Expo Go. Capture four visibly distinguishable poses in order.
+2. Choose a filter and intensity, then tap **Generate strip**. Finish or skip printing. Tap **Share Live Memory GIF** and choose **Save to Files**.
+3. In Files, confirm the name ends in `.gif`. Preview it and let it run through at least two repetitions. Check the pose order 1 → 2 → 3 → 4 → 1, center crop, orientation, and filter. If a particular destination only shows a still thumbnail, try opening the file in a GIF-capable viewer.
+4. Run another GIF and tap **Cancel GIF** during preparation if there is time. Confirm that sharing closes or never opens and that the original strip can still be shared. Generate with the other layout and check the standalone GIF still uses the same four photos. Save a PNG to Memories and reopen it to check the existing storage path.
+
+## Live Memories · Animation Studio and persistent GIFs
+
+- Codex expanded the encoder to three sequences and nine mode/speed combinations. The studio opens after printing and plays the same 384 × 352 GIF it shares or saves. It keeps the chosen filter and intensity, reuses the theme palette, adds moving frame accents, and burns the optional caption and Four Ever signature into the file. The photo crop is centered and preserves proportions. Boomerang reuses the four rasterized and quantized sources.
+- Settings changes abort obsolete encoding and retire obsolete cache files. A short debounce limits encoding during caption entry. The same current cached file serves preview, sharing, and saving. Closing cancels pending processing and releases the cache file when no operation is using it. GIF Save to Files uses the iOS share sheet. PNG Photos export continues through its existing path.
+- SQLite v2 adds a file kind in a transaction. Existing rows keep their IDs, paths, metadata, and PNG type. A saved GIF keeps the exact bytes in Documents. A content hash prevents duplicate saved records. The gallery offers three filters, keeps GIF thumbnails still, and plays the selected GIF in its detail screen. Deletion still asks for confirmation.
+- Theme reuse covers paper, accent, and ink colors and the film rail. The studio uses its own animated print frame. Captions are a single line, limited to 48 characters, and fitted to the width. Available glyphs depend on the font used by the native renderer. GIF frames use indexed color and may show banding. Force quitting during processing can leave a disposable cache file. The deadline pass targets the existing physical iPhone and Expo Go booth path.
+
+Lint, typecheck, all 33 automated tests, and iOS bundling passed. Independent decoding verified Boomerang's six frames, timing, and infinite loop extension. The renderer test decoded a GIF and sampled the filtered photo, frame, caption, and branding. Node SQLite tests exercised fresh and upgraded databases, exact GIF bytes after reopen, deduplication, and deletion alongside a PNG. Native playback, sharing, and migration of Expo Go's on-device database still need the student's iPhone check.
+
+### Live Memories studio iPhone checklist
+
+1. Open the new build with `npx expo start --go --tunnel` in SDK 58-compatible Expo Go. Keep Expo Go's existing data. Open Memories first and check that an older PNG is still visible, opens, and can be shared.
+2. Capture four visibly distinct poses. In the editor choose a filter at a non-default intensity, a theme, sticker, styled text, and some ink. Generate and finish or skip printing. Open **Live Memories studio**.
+3. Check Classic Loop and Boomerang against the pose order. Compare Slow Memory to the other modes and try Slow, Normal, and Fast. Pause and resume the GIF. Verify a long caption and the Four Ever signature toggle. Try a film theme and a non-film theme to compare the frame treatments. Check the crop for both front and rear cameras.
+4. Change settings rapidly while the progress counter is visible. Cancel an encode and retry. Confirm the final GIF shows the latest mode, speed, filter, and caption. Choose **Share or save GIF…** and **Save to Files**. Open the external GIF and watch at least two repeats. Compare timing, crop, filter, frame, caption, and branding with the studio.
+5. Save to Memories twice and check just one entry exists for that GIF. Return to the strip and choose **Keep decorating**. Confirm the original filter, theme, stickers, text, and drawing are still there. Repeat the flow after generating the other strip layout.
+6. In Memories check All, Photo Strips, and Live Memories. Confirm thumbnails stay still, the badge identifies GIFs, and a selected Live Memory animates in its detail. Force quit Expo Go and reopen it. Check that PNGs and GIFs still open. Share the GIF again, cancel deletion once, then confirm deletion and verify the original PNG is still present.

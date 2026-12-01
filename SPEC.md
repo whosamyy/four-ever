@@ -253,3 +253,17 @@ The Draw tab provides a wider canvas, pen, translucent highlighter, and whole-st
 Strokes store normalized x/y coordinates against the measured paper and a thickness relative to paper width. Switching layouts redraws the marks proportionally over the full paper. The current drawing participates in draft comparisons and survives Keep decorating. Confirmed clearing is undoable. Undo retains the latest 40 edits and a stroke can store up to 2,048 points.
 
 Gesture Handler owns the drawing touch and blocks the editor scroll gesture while drawing. Reanimated shared values feed the live Skia path. Completed strokes render to a transparent Skia PNG in memory. A standard image displays that bitmap inside the same view used by PNG capture in both layouts. Capture waits for the current bitmap to load and reads both the active gesture lock and ink revision. Printing, Photos, Share, and SQLite Memories use the same flattened output.
+
+### Live Memories · GIF prototype
+
+After generating a strip on iPhone, **Share Live Memory GIF** reads the four original capture files in order and applies the current photo-only filter and intensity during Skia rasterization. Frames are center-cropped to 320 × 240 and encoded one at a time by the pure JavaScript `gifenc` package. The prototype encodes a Classic Loop with 350 ms per frame and infinite repeat. It writes a temporary GIF only once encoding completes and shares it as `image/gif`. Cancelling stops between frames, and the temporary file is removed after the share sheet returns.
+
+The full preview, speed control, additional modes, themed frame, caption, and SQLite migration are deferred until the exported GIF is verified on a physical iPhone. The current strip, printing, drawing, and Memories workflows retain their existing behavior.
+
+### Live Memories · Animation Studio
+
+After the strip prints, open **Live Memories studio**. The preview plays the completed 384 × 352 GIF, with Play and Pause, three loop modes, and Slow, Normal, and Fast. Classic Loop and Slow Memory go 1 → 2 → 3 → 4. Boomerang goes 1 → 2 → 3 → 4 → 3 → 2. Classic and Boomerang use 500/350/210 ms per frame. Slow Memory uses 850/650/450 ms per frame. Each animation repeats indefinitely.
+
+The four original photos are center-cropped to a 352 × 264 opening and receive the current filter at the current intensity. Frames reuse the selected theme's paper, ink, and accent colors, with perforations for film themes and animated sparkles for other themes. Caption and optional branding are baked into every GIF frame. The studio keeps one current cache file, cancels outdated jobs, and uses that same GIF for preview, Save to Memories, and native sharing or Save to Files. Back to strip preserves the original strip and all its edits.
+
+The SQLite v2 migration adds a constrained file kind with PNG as the default for all existing records. New GIFs use the same content-hash deduplication and separate Documents copy as strips. Gallery filters show All, Photo Strips, or Live Memories. GIF thumbnails are still and badged. Opening a detail plays the GIF and offers native sharing and confirmed deletion.

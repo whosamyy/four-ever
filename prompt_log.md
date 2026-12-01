@@ -2336,3 +2336,223 @@ Provide iPhone testing instructions and pause before implementing Live Memories.
 
 - Codex implemented the drawing tray, shared-value gestures, normalized history, Skia raster overlay, and export readiness checks. The student's geometry and validation were preserved. No dependencies were added.
 - Lint, typecheck, 26 automated tests, and iOS bundling passed. CanvasKit verified raster output and composite pixels. A render-tree regression checked the native image is under the capture ref. Native touch behavior and captured iPhone PNG parity still need a device test. Live Memories remains paused.
+
+## Live Memories GIF prototype · December 1, 2026
+
+```text
+I approve proceeding to the Live Memories feature.
+
+
+
+I want users to be able to turn their four captured photos into a cute, shareable stop-motion animation in addition to their traditional photo strip.
+
+### Animation experience
+
+- Add a Live Memory option alongside the generated photo strip.
+- Use the actual four captured photos.
+- Provide three animation modes:
+  - Classic Loop: 1 → 2 → 3 → 4, repeating.
+  - Boomerang: 1 → 2 → 3 → 4 → 3 → 2, repeating.
+  - Slow Memory: a slower, nostalgic playback.
+- Include adjustable playback speed.
+- Provide a live preview with play and pause controls.
+- Reuse the selected photo filter.
+- Include a cute Four Ever-themed animated frame and optional caption.
+
+I want the animation to feel like a little moving keepsake rather than a basic slideshow.
+
+### Animated file export
+
+First, investigate and prototype genuine animated GIF encoding using the existing Skia dependency and, if necessary, a lightweight Expo Go-compatible GIF encoder.
+
+
+
+The exported file must actually animate when opened outside Four Ever.
+
+- Perform all processing locally.
+- Use appropriately sized frames to balance image quality, file size, and memory usage.
+- Preserve the original photos.
+- Handle encoding errors, cancellation, and temporary file cleanup.
+- Support native sharing of the animated file.
+
+Do not substitute a static PNG for a GIF or claim animation export works without verifying the actual file.
+
+### Memories integration
+
+Once animated file export is verified on my iPhone:
+
+- Allow users to save Live Memories inside the existing Memories gallery.
+- Safely extend the SQLite schema without losing existing memories.
+- Add a small animated-memory indicator to distinguish GIFs from regular photo strips.
+- Allow saved Live Memories to be replayed, shared, and deleted.
+- Avoid automatically playing every animation in the gallery simultaneously.
+
+### Preserve existing functionality
+
+Do not break any existing features, including:
+
+- Both photo layouts
+- 15 themes and 26 illustrated stickers
+- 10 photo filters
+- Draggable stickers and customizable text
+- Sign Your Strip and freehand drawing
+- Animated printing
+- PNG export
+- Existing SQLite memories
+- My getStripLayout geometry and validation
+
+Maintain Expo SDK 58 and Expo Go compatibility.
+
+### Implementation workflow
+
+First inspect the existing architecture and implement a small prototype that generates a genuine looping GIF from four captured photos.
+
+
+
+Verify its frame count, frame order, timing, looping behavior, and file validity through automated tests where possible.
+
+
+
+Pause for my physical iPhone verification before implementing the complete Live Memories interface and database integration.
+
+
+
+Run lint, typecheck, all automated tests, and iOS bundling.
+
+
+
+Update SPEC.md, REVIEW\.md, and prompt_log.md, including this prompt verbatim.
+
+
+
+Prioritize reliability because my project deadline is December 2. If genuine GIF export is not feasible within Expo Go, explain the limitation before proceeding.
+```
+
+### Work recorded
+
+- Codex added the iPhone-only Classic Loop prototype with Skia frame rendering, the JavaScript `gifenc` encoder, native GIF sharing, and cancellation and cleanup. Existing geometry and storage were preserved.
+- Lint, typecheck, all 29 automated tests, and iOS bundling passed. CanvasKit independently decoded the four ordered frames and timing. The test inspected the infinite loop extension. Physical iPhone sharing and external playback are pending. The rest of the interface and database work remain paused.
+
+## Live Memories Animation Studio approval · December 1, 2026
+
+```text
+I approve expanding the Live Memories prototype into the complete feature.
+
+
+
+I want Live Memories to feel like a signature feature of Four Ever, not just an extra export button.
+
+## Animation Studio
+
+Replace the current basic GIF sharing button with a cute Live Memories screen accessible after generating a photo strip.
+
+
+
+Include:
+
+- A large looping animation preview.
+- Play and pause controls.
+- Classic Loop: 1 → 2 → 3 → 4.
+- Boomerang: 1 → 2 → 3 → 4 → 3 → 2.
+- Slow Memory: slower, nostalgic playback.
+- Slow, Normal, and Fast playback speeds.
+- A clear indication of the selected mode and speed.
+
+Use a cute heading such as "Make your memories move ♡".
+
+## Visual Customization
+
+- Preserve the selected photo filter and intensity.
+- Reuse the selected decorative theme where practical.
+- Add an optional customizable caption.
+- Include a tasteful Four Ever branding option.
+- Make the animation look like a moving photo booth print rather than four ordinary photos playing in sequence.
+- Ensure the preview matches the exported GIF.
+
+If practical, increase the GIF resolution beyond 320 × 240 while maintaining reasonable encoding speed, image quality, memory usage, and file size.
+
+
+
+Avoid stretching or distorting the photos.
+
+## Saving and Sharing
+
+Allow users to:
+
+- Save the animated GIF to Memories.
+- Share the actual animated GIF through the native share sheet.
+- Save the GIF to their device using supported native options.
+- Return to their original photo strip without losing their edits.
+
+Provide clear progress, cancellation, and error states during GIF generation.
+
+
+
+Avoid generating duplicate files unnecessarily.
+
+## Memories Gallery Integration
+
+Safely extend the existing SQLite schema to support both static photo strips and animated GIFs.
+
+- Preserve all previously saved memories.
+- Show a thumbnail and a small Live Memory badge for animated memories.
+- Add optional All, Photo Strips, and Live Memories gallery filters.
+- Play animations when users open their details.
+- Support sharing and deleting animated memories.
+- Ensure saved GIFs remain accessible after force quitting the app.
+- Do not automatically animate every gallery thumbnail simultaneously.
+
+## Technical Requirements
+
+Reuse the verified GIF encoding prototype.
+
+
+
+Ensure frame order, playback speed, looping, filters, captions, and decorative frames are accurately represented in the exported file.
+
+
+
+Handle cancellation, stale encoding results, temporary files, duplicate saves, and database migration safely.
+
+
+
+Maintain Expo SDK 58 and Expo Go compatibility.
+
+
+
+Preserve all existing functionality, especially:
+
+- Both photo strip layouts
+- All 15 themes and 26 stickers
+- All 10 photo filters
+- Draggable stickers and customizable text
+- Sign Your Strip drawings
+- Animated photo strip printing
+- Existing PNG exports and saved memories
+- My getStripLayout implementation and validation
+
+## Testing and Documentation
+
+Add meaningful automated tests for animation sequences, playback timing, GIF encoding, database migration, and animated memory persistence.
+
+
+
+Run lint, typecheck, all automated tests, and iOS bundling.
+
+
+
+Update SPEC.md, REVIEW\.md, and prompt_log.md, including this prompt verbatim.
+
+
+
+Provide detailed iPhone testing instructions and document any remaining limitations.
+
+
+
+My deadline is December 2. Prioritize a beautiful and reliable implementation over unnecessary complexity. This will be the final major feature of Four Ever.
+```
+
+### Work recorded
+
+- Codex added the animation studio, expanded GIF production, and migrated existing Memories storage without changing the student's layout geometry. The studio plays the same encoded file it saves or shares. The only added dependency in the Live Memories work is the pure JavaScript prototype encoder.
+- Lint, TypeScript, all 33 tests, and iOS bundling passed. Tests decoded animated frame order and timing, sampled the actual GIF's theme, text, and filter pixels, and exercised SQLite migration and reopening with stored GIF bytes. The approval records permission to expand the feature. It does not report final iPhone results.
