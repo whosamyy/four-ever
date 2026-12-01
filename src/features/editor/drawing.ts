@@ -54,9 +54,22 @@ export function redoInk(history: InkHistory): InkHistory {
 }
 
 export function eraseInk(strokes: InkStroke[], trail: InkPoint[], width: number, height: number) {
+  if (!trail.length || !strokes.length) return strokes;
+  // Fast swipes can leave wide gaps between touch samples.
+  const samples: InkPoint[] = [trail[0]];
+  for (let index = 1; index < trail.length; index++) {
+    const start = trail[index - 1];
+    const end = trail[index];
+    const dx = end.x - start.x;
+    const dy = end.y - start.y;
+    const steps = Math.max(1, Math.ceil(Math.hypot(dx * width, dy * height) / 6));
+    for (let step = 1; step <= steps; step++) {
+      samples.push({ x: start.x + dx * step / steps, y: start.y + dy * step / steps });
+    }
+  }
   const retained = strokes.filter((stroke) => {
     const radius = 12 + inkWidth(stroke, width) / 2;
-    return !trail.some((point) => stroke.points.some((end, index) => {
+    return !samples.some((point) => stroke.points.some((end, index) => {
       const start = stroke.points[Math.max(index - 1, 0)];
       const dx = (end.x - start.x) * width;
       const dy = (end.y - start.y) * height;

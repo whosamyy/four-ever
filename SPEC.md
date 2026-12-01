@@ -267,3 +267,9 @@ After the strip prints, open **Live Memories studio**. The preview plays the com
 The four original photos are center-cropped to a 352 × 264 opening and receive the current filter at the current intensity. Frames reuse the selected theme's paper, ink, and accent colors, with perforations for film themes and animated sparkles for other themes. Caption and optional branding are baked into every GIF frame. The studio keeps one current cache file, cancels outdated jobs, and uses that same GIF for preview, Save to Memories, and native sharing or Save to Files. Back to strip preserves the original strip and all its edits.
 
 The SQLite v2 migration adds a constrained file kind with PNG as the default for all existing records. New GIFs use the same content-hash deduplication and separate Documents copy as strips. Gallery filters show All, Photo Strips, or Live Memories. GIF thumbnails are still and badged. Opening a detail plays the GIF and offers native sharing and confirmed deletion.
+
+### Final drawing and animation regression guards
+
+Ink image callbacks are scoped to both the measured canvas revision and the ink revision. The image sits inside the PNG capture target, and Generate only accepts the current loaded image. The eraser samples the gaps between touch events so quick swipes still erase intersected strokes.
+
+Live Memories uses bounded 384 × 352 frames and one current preview GIF. The selected design's encoded file is the source for playback, sharing, and saving. Cancellation occurs between frames, and the studio retires superseded files after any active save or share has finished using them. SQLite v2 preserves existing PNG rows and adds GIF support through the existing content-addressed storage.

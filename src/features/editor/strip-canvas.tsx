@@ -29,7 +29,7 @@ type Props = {
   interaction?: DecorationInteractions;
   outlinedElementId?: number;
   fontsLoaded?: boolean;
-  ink?: { uri: string; onLoad: () => void; onError: () => void };
+  ink?: { key: string; uri: string; onLoad: () => void; onError: () => void };
   editingKind?: 'sticker' | 'text';
 };
 
@@ -185,7 +185,7 @@ export default function StripCanvas({
           </View>
         )}
         {ink && (
-          <Image accessibilityLabel="Handwritten drawing" accessible={false} pointerEvents="none"
+          <Image key={ink.key} accessibilityLabel="Handwritten drawing" accessible={false} pointerEvents="none"
             source={{ uri: ink.uri }} style={StyleSheet.absoluteFill} resizeMode="stretch"
             onLoad={ink.onLoad} onError={ink.onError} />
         )}

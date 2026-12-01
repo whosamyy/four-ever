@@ -43,6 +43,12 @@ test('each stroke, eraser gesture and clear is reversible, and a fresh stroke dr
   assert.deepEqual(ink.commitInk(ink.undoInk(both), [{ ...pen, color: '#fff6e9' }]).future, []);
 });
 
+test('a fast eraser swipe catches crossings between touch samples', () => {
+  const strokes = [pen, highlighter];
+  const trail = [{ x: 0.5, y: 0 }, { x: 0.5, y: 0.5 }];
+  assert.deepEqual(ink.eraseInk(strokes, trail, 200, 400), [highlighter]);
+});
+
 test('Skia ink PNG survives decoding and compositing, including translucent highlighter', async () => {
   const kit = await CanvasKitInit();
   const { outputText } = ts.transpileModule(readFileSync(new URL('../src/features/editor/drawing-skia.native.tsx', import.meta.url), 'utf8'), {

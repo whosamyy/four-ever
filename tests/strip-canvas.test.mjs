@@ -74,7 +74,7 @@ test('both canvases render the same four photos in order with every theme and st
         decorationKey: theme, measurementKey: 'test',
         onDecorationLoad: (id) => loaded.push(id),
         onPhotoLoad: () => {}, onMeasure: () => {},
-        ink: { uri: 'data:image/png;base64,drawing', onLoad: () => {}, onError: () => {} },
+        ink: { key: 'ink-revision', uri: 'data:image/png;base64,drawing', onLoad: () => {}, onError: () => {} },
         captureTarget, outlinedElementId: text.id, fontsLoaded: true, editingKind: 'text', interaction: { disabled: false },
       });
       const capture = canvas.props.children[0];
@@ -85,6 +85,7 @@ test('both canvases render the same four photos in order with every theme and st
       assert.ok(!nodes.includes(outline));
       const drawing = nodes.find(({ props }) => props.accessibilityLabel === 'Handwritten drawing');
       assert.equal(drawing.type, 'Image');
+      assert.equal(drawing.key, 'ink-revision');
       assert.equal(drawing.props.source.uri, 'data:image/png;base64,drawing');
       assert.equal(drawing.props.pointerEvents, 'none');
       assert.equal(drawing, nodes.at(-1));

@@ -138,7 +138,8 @@ export default function StripEditor({ photos, onReset, scrollGesture }: Props) {
       return { error: true };
     }
   }, [measured, strokes, inkWidth, inkHeight]);
-  const inkReady = !strokes.length || (!!ink?.uri && loadedInk === ink.uri);
+  const inkKey = `${canvasRevision}:${inkRevision}`;
+  const inkReady = !strokes.length || (!!ink?.uri && loadedInk === inkKey);
   const readyToGenerate = textFontsReady(details.elements, fontsLoaded) && !decorationMoving && !drawing
     && measured && !!photosReady && artworkReady && inkReady;
 
@@ -539,9 +540,17 @@ export default function StripEditor({ photos, onReset, scrollGesture }: Props) {
               outlinedElementId={(tab === 'Stickers' || tab === 'Text') && !decorationMoving ? activeElementId : undefined}
               editingKind={tab === 'Stickers' ? 'sticker' : tab === 'Text' ? 'text' : undefined}
               ink={ink?.uri ? {
+                key: inkKey,
                 uri: ink.uri,
-                onLoad: () => setLoadedInk(ink.uri),
-                onError: () => setMessage('Could not load ink. Try Undo in Draw.'),
+                onLoad: () => {
+                  if (latestInkRevision.current !== inkRevision || latestCanvasRevision.current !== canvasRevision) return;
+                  setLoadedInk(inkKey);
+                  setMessage((current) => current === 'Could not load ink. Try Undo in Draw.' ? '' : current);
+                },
+                onError: () => {
+                  if (latestInkRevision.current !== inkRevision || latestCanvasRevision.current !== canvasRevision) return;
+                  setMessage('Could not load ink. Try Undo in Draw.');
+                },
               } : undefined}
               fontsLoaded={fontsLoaded}
               interaction={Platform.OS !== 'web' ? {

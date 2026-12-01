@@ -2556,3 +2556,61 @@ My deadline is December 2. Prioritize a beautiful and reliable implementation ov
 
 - Codex added the animation studio, expanded GIF production, and migrated existing Memories storage without changing the student's layout geometry. The studio plays the same encoded file it saves or shares. The only added dependency in the Live Memories work is the pure JavaScript prototype encoder.
 - Lint, TypeScript, all 33 tests, and iOS bundling passed. Tests decoded animated frame order and timing, sampled the actual GIF's theme, text, and filter pixels, and exercised SQLite migration and reopening with stored GIF bytes. The approval records permission to expand the feature. It does not report final iPhone results.
+
+## Final submission readiness after Sign Your Strip and Live Memories · December 1, 2026
+
+```text
+I approve the complete Live Memories implementation. Four Ever is officially feature-complete.
+
+
+
+Please perform a final submission readiness review following the addition of Sign Your Strip and Live Memories.
+
+- Check for regressions across all existing features.
+- Review GIF encoding, playback, cancellation, temporary file cleanup, and SQLite migration.
+- Verify that handwritten drawings appear in exported PNGs.
+- Check for performance and memory issues.
+- Preserve my getStripLayout implementation and validation.
+- Run lint, typecheck, all automated tests, and iOS bundling.
+- Review GitHub Actions compatibility.
+- Update the factual feature list, technical details, limitations, and test count in README.md to include Sign Your Strip and Live Memories.
+- Preserve my student-written wording and leave REFLECTION.md untouched.
+- Update SPEC.md, REVIEW\.md, and prompt_log.md, including this prompt verbatim.
+
+Do not add any new features or unnecessarily redesign the app. Only fix actual bugs.
+
+
+
+Provide a final submission readiness summary and clearly distinguish automated verification from physical iPhone testing.
+
+
+
+My deadline is December 2, so the priority is now reliability and submission.
+```
+
+### Work recorded
+
+- Codex reviewed the extended drawing and GIF pipeline and SQLite migration, fixed fast-swipe erasing and stale ink readiness, and updated the factual README and release notes. The student geometry and input validation were preserved. Codex did not edit the reflection.
+- Local lint, typecheck, 34 tests, and iOS bundling passed. Hosted CI passed on the published Live Memories commit `97d84e8`. Tests verified the PNG ink raster and capture tree, actual GIF content, and SQLite migration and persistence. Native PNG capture, GIF playback and sharing, and the existing Expo Go database still need final iPhone verification.
+
+## Final feature-complete approval and document check · December 1, 2026
+
+```text
+I approve the final implementation and bug fixes. Four Ever is officially feature-complete.
+
+I will personally update REFLECTION.md with my final reflection.
+
+Please verify that README.md and REFLECTION.md contain their correct, separate content after I update them.
+
+Confirm that the documentation accurately reflects all final features, 34 passing automated tests, and my personal contribution to the layout geometry and input validation.
+
+Do not add any more features, redesign the interface, or rewrite my personal writing.
+
+Only flag actual submission blockers. Record this approval verbatim in prompt_log.md.
+
+Clearly distinguish verified automated tests from pending physical iPhone tests and hosted CI verification.
+```
+
+### Verification
+
+The student's README and reflection are separate. The reflection has all six sections with content. The README covers the final features and credits the student's layout geometry and input validation separately from AI assistance. Codex edited neither file and made no application changes during this check. Local lint, typecheck, and all 34 tests passed. Final physical iPhone verification is pending. Hosted CI passed on the previously pushed Live Memories commit, and the pending final changes still need a hosted run once pushed.

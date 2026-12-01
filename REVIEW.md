@@ -478,3 +478,21 @@ Lint, typecheck, all 33 automated tests, and iOS bundling passed. Independent de
 4. Change settings rapidly while the progress counter is visible. Cancel an encode and retry. Confirm the final GIF shows the latest mode, speed, filter, and caption. Choose **Share or save GIF…** and **Save to Files**. Open the external GIF and watch at least two repeats. Compare timing, crop, filter, frame, caption, and branding with the studio.
 5. Save to Memories twice and check just one entry exists for that GIF. Return to the strip and choose **Keep decorating**. Confirm the original filter, theme, stickers, text, and drawing are still there. Repeat the flow after generating the other strip layout.
 6. In Memories check All, Photo Strips, and Live Memories. Confirm thumbnails stay still, the badge identifies GIFs, and a selected Live Memory animates in its detail. Force quit Expo Go and reopen it. Check that PNGs and GIFs still open. Share the GIF again, cancel deletion once, then confirm deletion and verify the original PNG is still present.
+
+## Submission readiness after Sign Your Strip and Live Memories · December 1, 2026
+
+- The final pass reviewed capture sessions and the four-shot review, layout and gesture readiness, filters, decorative layers, PNG capture and printing, GIF playback and file ownership, and the SQLite v2 migration. Codex did not edit `getStripLayout` or the reflection.
+- Fast eraser swipes now catch ink between touch events. PNG capture readiness ignores obsolete ink load callbacks and requires the bitmap to match both the current canvas and drawing revisions.
+- Automated ink tests rasterize pen and highlighter strokes, composite and re-encode a PNG, sample the resulting pixels, and verify the ink image is inside the capture view. GIF tests independently decode frame order, timing, looping, and rendered filter, frame, and text pixels. The SQLite tests exercise legacy rows, exact GIF bytes after reopening, duplicate saves, and deletion alongside PNGs. Native View Shot capture of a handwritten strip, Expo Go touch behavior, share destinations, and the existing device database still need the iPhone checks below.
+- The studio reuses one encoded GIF for its current design. It processes one source photo at a time, reuses Boomerang frames, bounds the output size, and cancels between frames. The drawing raster is capped at 2,048 pixels on its longest side. No iPhone memory or performance measurements were taken. The OS may reclaim a leftover cache file after force quitting mid-encode or share. The standalone icon and splash require a native build to verify.
+
+Local lint, typecheck, all 34 automated tests, and iOS bundling passed. GitHub Actions passed on [the published Live Memories commit](https://github.com/whosamyy/four-ever/actions/runs/46582070270). The current fixes still need a hosted run after pushing. The workflow already uses Node 24.13.1, which supports the SQLite regression tests, and installs the locked dependencies with `npm ci`.
+
+The earlier README paste in `REFLECTION.md` was resolved by the student. The final document check confirmed six populated reflection sections in a separate file.
+
+### Final iPhone submission smoke test
+
+1. Use SDK 58-compatible Expo Go with `npx expo start --go --tunnel`. Check an existing PNG in Memories before capturing. Test camera permission, both lenses, four-shot order on the review screen, and one cancelled session.
+2. In the editor, add a theme, filter, text, sticker, and pen and highlighter marks. Try a fast erase and undo it. Generate both layouts, save to Files or Photos, and inspect the exported PNGs for ink placement, transparency, and the absence of edit controls. Test printing, Skip, and Keep decorating.
+3. Open Live Memories studio from a generated strip. Check all modes and speeds and Play/Pause. Change the caption quickly, cancel one preparation, and save the resulting GIF to Files. Open it externally and watch two loops. Save to Memories twice and check that it appears once.
+4. Force quit and reopen Expo Go. In Memories, check the earlier PNG and latest GIF, verify gallery thumbnails stay still and the GIF animates on its detail screen, then share or delete the GIF. Confirm the PNG remains.
