@@ -2244,3 +2244,95 @@ Record this prompt verbatim in prompt_log.md. Do not claim that unverified physi
 - Codex checked the official Project 3 instructions, repository contents and history, and public GitHub Actions status. The public polish commit `d5821de` passed hosted CI in run 46367656372. Local lint, typecheck, and all 23 tests passed. This documentation-only entry still needs a run after it is pushed.
 - The README, separate reflection, prompt log, SPEC, REVIEW, test suite, and workflow are present. Expo/React Native and SQLite cover the two technical categories. The log separates the student's geometry and validation from earlier ChatGPT guidance and Codex testing and integration. Exact details of earlier off-workspace chats remain unavailable. No credentials matching the scanned patterns or committed build outputs were found.
 - No application or student-authored prose was edited in this pass. Final iPhone verification and course hand-in are pending. The submission-form link on the assignment page returned a 404 placeholder.
+
+## Sign Your Strip
+
+```text
+I want to add a new feature to Four Ever called "Sign Your Strip."
+
+
+
+The idea is that friends can sign their photo strips, write little handwritten messages, and draw cute doodles directly on their photos, just like signing a physical keepsake.
+
+## Drawing Experience
+
+Add a Draw tab to the existing photo strip editor.
+
+
+
+Allow users to:
+
+- Draw freely on the photo strip using their finger.
+- Write handwritten signatures and messages.
+- Draw over photos, borders, and the footer.
+- Choose different pen colors.
+- Adjust pen thickness.
+- Choose between a regular pen and a translucent highlighter.
+- Erase drawings.
+- Undo and redo individual strokes.
+- Clear all drawings with a confirmation.
+
+Include a cute color palette with cherry red, pastel pink, lavender, cream, sage green, chocolate brown, black, and white.
+
+
+
+Allow users to choose a custom color if practical.
+
+## Design
+
+Make the drawing controls feel like a cute stationery set or digital scrapbook.
+
+
+
+Use small illustrated pen and highlighter icons, color swatches, and an intuitive thickness selector.
+
+
+
+Keep the interface clean and make the canvas large enough for comfortable handwriting.
+
+
+
+Include a small message such as "Leave a little piece of you ♡" when entering drawing mode.
+
+## Technical Requirements
+
+- Investigate reusing the existing Skia dependency for rendering freehand paths.
+- Store drawing coordinates relative to the canvas dimensions.
+- Support both Classic Strip and 2×2 Collage.
+- Preserve drawings when switching layouts and tapping Keep decorating.
+- Prevent accidental scrolling while actively drawing.
+- Allow normal scrolling when drawing mode is inactive.
+- Make drawing strokes smooth and responsive.
+- Include drawings in unsaved-change detection.
+- Ensure all handwritten signatures and doodles appear correctly in the exported PNG.
+- Keep editing controls out of the exported image.
+- Preserve all existing filters, stickers, text elements, themes, printing animation, and SQLite Memories functionality.
+- Preserve my existing getStripLayout implementation and validation.
+
+Verify that Skia-rendered drawings are actually included in the existing PNG capture system. Do not assume preview and export parity without testing.
+
+## Testing and Documentation
+
+Add meaningful automated tests covering stroke creation, normalized coordinates, undo, redo, clearing, and layout changes.
+
+
+
+Run lint, typecheck, all automated tests, and iOS bundling.
+
+
+
+Update SPEC.md, REVIEW\.md, and prompt_log.md, including this prompt verbatim.
+
+
+
+Maintain Expo Go compatibility and avoid unnecessary dependencies.
+
+
+
+Provide iPhone testing instructions and pause before implementing Live Memories.
+```
+
+### Work recorded
+
+- Codex implemented the drawing tray, shared-value gestures, normalized history, Skia raster overlay, and export readiness checks. The student's geometry and validation were preserved. No dependencies were added.
+- Lint, typecheck, 26 automated tests, and iOS bundling passed. CanvasKit verified raster output and composite pixels. A render-tree regression checked the native image is under the capture ref. Native touch behavior and captured iPhone PNG parity still need a device test. Live Memories remains paused.

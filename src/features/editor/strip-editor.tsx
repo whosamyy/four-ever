@@ -1,6 +1,6 @@
 import { useFonts } from 'expo-font';
-import { useCallback, useEffect, useRef, useState, type ElementRef } from 'react';
-import { Image, Keyboard, Linking, Platform, Pressable, StyleSheet, Switch, Text, TextInput, View } from 'react-native';
+import { useCallback, useEffect, useMemo, useRef, useState, type ElementRef } from 'react';
+import { Image, Keyboard, Linking, PixelRatio, Platform, Pressable, StyleSheet, Switch, Text, TextInput, View } from 'react-native';
 import type { Gesture } from 'react-native-gesture-handler';
 import { useReducedMotion, useSharedValue } from 'react-native-reanimated';
 import { captureRef, releaseCapture } from 'react-native-view-shot';
@@ -18,6 +18,10 @@ import { isCanvasMeasured } from './canvas-measurement';
 import {
   canCaptureDecorations, duplicateDecoration, fitDecoration, moveDecorationLayer, removeDecoration, stickerShape, type DecorationTransform,
 } from './decoration-transform';
+import { commitInk, emptyInk, eraseInk, redoInk, undoInk, type InkHistory, type InkPoint, type InkTool } from './drawing';
+import DrawingControls from './drawing-controls';
+import DrawingInput from './drawing-input';
+import { rasterizeInk, supportsDrawing } from './drawing-skia';
 import { editorFonts } from './editor-fonts';
 import FilterControls from './filter-controls';
 import LayoutControls from './layout-controls';
@@ -37,7 +41,7 @@ import {
 } from './text-decoration';
 import { useFilteredPhotos, useFilterThumbnails } from './use-photo-filters';
 
-const editorTabs = ['Themes', 'Layout', 'Filters', 'Stickers', 'Text'] as const;
+const editorTabs = ['Themes', 'Layout', 'Filters', 'Stickers', 'Text', 'Draw'] as const;
 
 type Props = {
   photos: string[];
@@ -56,6 +60,16 @@ export default function StripEditor({ photos, onReset, scrollGesture }: Props) {
   const nextElementId = useRef(0);
   const decorationActivity = useSharedValue(0);
   const captureLocked = useSharedValue(false);
+  const drawingActivity = useSharedValue(0);
+  const [drawing, setDrawing] = useState(false);
+  const [drawingEnabled, setDrawingEnabled] = useState(true);
+  const latestInkRevision = useRef(0);
+  const [{ history: inkHistory, revision: inkRevision }, setInkDraft] = useState({ history: emptyInk, revision: 0 });
+  const [inkTool, setInkTool] = useState<InkTool>('pen');
+  const [inkColor, setInkColor] = useState(boothColors.cherry);
+  const [thickness, setThickness] = useState(4);
+  const inkStyle = inkTool === 'eraser' ? undefined : { tool: inkTool, color: inkColor, thickness: thickness / 400 };
+  const [loadedInk, setLoadedInk] = useState<string>();
   const [decorationMoving, setDecorationMoving] = useState(false);
   const [details, setDetails] = useState<StripDetails>({ caption: '', elements: [], showDate: false });
   const [tab, setTab] = useState<(typeof editorTabs)[number]>('Themes');
@@ -100,8 +114,8 @@ export default function StripEditor({ photos, onReset, scrollGesture }: Props) {
   const [message, setMessage] = useState('');
   const [showSettings, setShowSettings] = useState(false);
   const [lastSavedDesign, setLastSavedDesign] = useState<string>();
-  const designKey = JSON.stringify([selectedPreset.name, selectedLayout, filterChoice.id, filterChoice.intensity, details]);
-  useDiscardSession(designKey !== lastSavedDesign, busy || decorationMoving);
+  const designKey = JSON.stringify([selectedPreset.name, selectedLayout, filterChoice.id, filterChoice.intensity, details, inkHistory.strokes]);
+  useDiscardSession(designKey !== lastSavedDesign, busy || decorationMoving || drawing);
 
   const decorationKey = selectedPreset.decoration;
   const requiredDecorations = [`${decorationKey}:mark`, ...stickerItems.map(({ id }) => `sticker-${id}`)];
@@ -110,8 +124,34 @@ export default function StripEditor({ photos, onReset, scrollGesture }: Props) {
   const photosReady = selectedPhotos?.length === PHOTO_COUNT
     && selectedPhotos.every((uri) => loadedPhotos[photoLoadKey]?.includes(uri));
   const artworkReady = requiredDecorations.every((key) => loadedDecorations.includes(key));
-  const readyToGenerate = textFontsReady(details.elements, fontsLoaded) && !decorationMoving && isCanvasMeasured(stripSize, canvasRevision)
-    && !!photosReady && artworkReady;
+  const measured = isCanvasMeasured(stripSize, canvasRevision);
+  const { width: inkWidth, height: inkHeight } = stripSize;
+  const { strokes } = inkHistory;
+  const ink = useMemo(() => {
+    if (!measured || !strokes.length) return undefined;
+    try {
+      return { uri: rasterizeInk(strokes, inkWidth, inkHeight, PixelRatio.get()) };
+    } catch {
+      return { error: true };
+    }
+  }, [measured, strokes, inkWidth, inkHeight]);
+  const inkReady = !strokes.length || (!!ink?.uri && loadedInk === ink.uri);
+  const readyToGenerate = textFontsReady(details.elements, fontsLoaded) && !decorationMoving && !drawing
+    && measured && !!photosReady && artworkReady && inkReady;
+
+  function changeInk(update: (history: InkHistory) => InkHistory) {
+    if (operationInFlight.current) return;
+    const revision = ++latestInkRevision.current;
+    setInkDraft(({ history }) => ({ history: update(history), revision }));
+  }
+
+  function finishDrawing(points: InkPoint[]) {
+    changeInk((current) => {
+      const next = inkStyle ? [...current.strokes, { ...inkStyle, points }]
+        : eraseInk(current.strokes, points, inkWidth, inkHeight);
+      return commitInk(current, next);
+    });
+  }
 
   useEffect(() => {
     mounted.current = true;
@@ -278,6 +318,7 @@ export default function StripEditor({ photos, onReset, scrollGesture }: Props) {
     setOutput(null);
     setLoadedPhotos({});
     setLoadedDecorations([]);
+    setLoadedInk(undefined);
     setSaved(false);
     setSavedToMemories(false);
     setMessage('');
@@ -305,12 +346,12 @@ export default function StripEditor({ photos, onReset, scrollGesture }: Props) {
     const target = strip.current;
     const latestRevision = latestCanvasRevision.current;
     if (!target || operationInFlight.current || !readyToGenerate || !isCanvasMeasured(stripSize, latestRevision)
-      || filterRevision.current !== filterChoice.revision) return;
+      || filterRevision.current !== filterChoice.revision || latestInkRevision.current !== inkRevision) return;
 
     const measuredRevision = stripSize.revision;
     const locked = Platform.OS === 'web' || runOnUISync(() => {
       'worklet';
-      if (captureLocked.get() || !canCaptureDecorations(decorationActivity.get(), measuredRevision, latestRevision)) return false;
+      if (captureLocked.get() || !canCaptureDecorations(decorationActivity.get() + drawingActivity.get(), measuredRevision, latestRevision)) return false;
       captureLocked.set(true);
       return true;
     });
@@ -325,7 +366,7 @@ export default function StripEditor({ photos, onReset, scrollGesture }: Props) {
           return;
         }
         if (!isCanvasMeasured(stripSize, latestCanvasRevision.current)
-          || filterRevision.current !== filterChoice.revision) {
+          || filterRevision.current !== filterChoice.revision || latestInkRevision.current !== inkRevision) {
           releaseCapture(uri);
           throw new Error('Canvas layout changed during capture');
         }
@@ -373,7 +414,7 @@ export default function StripEditor({ photos, onReset, scrollGesture }: Props) {
     }, 'Could not open the share sheet. Try again.');
   }
 
-  const controlsDisabled = busy || decorationMoving;
+  const controlsDisabled = busy || decorationMoving || drawing;
 
   return (
     <>
@@ -399,7 +440,7 @@ export default function StripEditor({ photos, onReset, scrollGesture }: Props) {
       ) : (
         <>
           <View style={styles.tabRow} accessibilityRole="tablist">
-            {editorTabs.filter((option) => option !== 'Filters' || supportsPhotoFilters).map((option) => (
+            {editorTabs.filter((option) => (option !== 'Filters' || supportsPhotoFilters) && (option !== 'Draw' || supportsDrawing)).map((option) => (
               <Pressable
                 key={option}
                 accessibilityRole="tab"
@@ -450,15 +491,27 @@ export default function StripEditor({ photos, onReset, scrollGesture }: Props) {
               else addText(content);
             }} />
           )}
+          {tab === 'Draw' && (
+            <DrawingControls active={drawingEnabled} disabled={controlsDisabled}
+              tool={inkTool} color={inkColor} thickness={thickness}
+              canUndo={inkHistory.past.length > 0} canRedo={inkHistory.future.length > 0} canClear={strokes.length > 0}
+              onActive={() => { Keyboard.dismiss(); setDrawingEnabled(!drawingEnabled); }}
+              onTool={setInkTool} onColor={setInkColor} onThickness={setThickness}
+              onUndo={() => changeInk(undoInk)} onRedo={() => changeInk(redoInk)}
+              onClear={() => changeInk((current) => commitInk(current, []))} />
+          )}
+          {ink?.error && (
+            <Text accessibilityRole="alert" style={styles.message}>Could not render the drawing. Try Undo in Draw.</Text>
+          )}
           {tab === 'Layout' && <LayoutControls selected={selectedLayout} disabled={controlsDisabled} onSelect={selectLayout} />}
           <BoothButton
-            label={busy ? 'Generating…' : selectedPhotos && (!photosReady || !artworkReady) && !message
+            label={busy ? 'Generating…' : selectedPhotos && (!photosReady || !artworkReady || (!inkReady && !ink?.error)) && !message
               ? 'Loading preview…' : 'Generate strip'}
             disabled={controlsDisabled || !readyToGenerate}
             onPress={generateStrip}
           />
           <View
-            style={[styles.stripColumn, selectedLayout === 'collage' && styles.collageColumn]}
+            style={[styles.stripColumn, selectedLayout === 'collage' && styles.collageColumn, tab === 'Draw' && styles.drawingColumn]}
             onLayout={({ nativeEvent: { layout: { width } } }) => recordStripWidth(width)}>
             <StripCanvas
               photos={canvasPhotos}
@@ -479,6 +532,11 @@ export default function StripEditor({ photos, onReset, scrollGesture }: Props) {
               onDecorationError={() => setMessage('A decoration could not load. Try choosing another theme or sticker.')}
               outlinedElementId={(tab === 'Stickers' || tab === 'Text') && !decorationMoving ? activeElementId : undefined}
               editingKind={tab === 'Stickers' ? 'sticker' : tab === 'Text' ? 'text' : undefined}
+              ink={ink?.uri ? {
+                uri: ink.uri,
+                onLoad: () => setLoadedInk(ink.uri),
+                onError: () => setMessage('Could not load ink. Try Undo in Draw.'),
+              } : undefined}
               fontsLoaded={fontsLoaded}
               interaction={Platform.OS !== 'web' ? {
                 activity: decorationActivity, captureLocked, scrollGesture,
@@ -486,6 +544,11 @@ export default function StripEditor({ photos, onReset, scrollGesture }: Props) {
                 onBegin: beginDecorationMove, onFinish: finishDecorationMove, onSelect: selectElement,
               } : undefined}
             />
+            {tab === 'Draw' && drawingEnabled && measured && !busy && selectedPhotos && (
+              <DrawingInput width={inkWidth} height={inkHeight}
+                scrollGesture={scrollGesture} activity={drawingActivity} captureLocked={captureLocked}
+                style={inkStyle} onActive={setDrawing} onFinish={finishDrawing} />
+            )}
           </View>
           {tab === 'Stickers' && (
             <View style={styles.controls}>
@@ -563,6 +626,7 @@ export default function StripEditor({ photos, onReset, scrollGesture }: Props) {
 
 const styles = StyleSheet.create({
   stripColumn: { alignSelf: 'center', width: '62%', maxWidth: 245, borderRadius: 4, boxShadow: '0 3px 10px #522b3526' },
+  drawingColumn: { width: '95%', maxWidth: 400 },
   collageColumn: { width: '82%', maxWidth: 340 },
   controls: { gap: 8, padding: 7, borderRadius: 14, backgroundColor: boothColors.pink },
   tabRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },

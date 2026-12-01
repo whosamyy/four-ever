@@ -245,3 +245,11 @@ The **Style** panel previews eight font styles, with four fonts bundled locally 
 The review screen uses the editor's 3:2 photo crop and puts **Decorate your strip** first. The iPhone editor supports interactive keyboard dismissal and closes the keyboard at Generate. A larger drag threshold reduces accidental movement, and Generate indicates when current photo or frame artwork must still load. The printing overlay leaves more room for Skip at larger text sizes. The native navigation accents use the booth palette.
 
 On cancellation or capture failure, the booth releases partial and late camera files. A completed draft keeps its originals available for the editor and filters. Replacing the session releases the previous originals. Filter and export derivatives retain their separate cleanup lifecycles, and Memories keeps its independent copy in Documents.
+
+### Sign Your Strip
+
+The Draw tab provides a wider canvas, pen, translucent highlighter, and whole-stroke eraser. The stationery tray includes eight preset colors, validated custom hex input, thickness, undo, redo, and confirmed Clear all. Turning drawing off gives the canvas back to page scrolling. The color and drawing tools stay outside the exported artwork.
+
+Strokes store normalized x/y coordinates against the measured paper and a thickness relative to paper width. Switching layouts redraws the marks proportionally over the full paper. The current drawing participates in draft comparisons and survives Keep decorating. Confirmed clearing is undoable. Undo retains the latest 40 edits and a stroke can store up to 2,048 points.
+
+Gesture Handler owns the drawing touch and blocks the editor scroll gesture while drawing. Reanimated shared values feed the live Skia path. Completed strokes render to a transparent Skia PNG in memory. A standard image displays that bitmap inside the same view used by PNG capture in both layouts. Capture waits for the current bitmap to load and reads both the active gesture lock and ink revision. Printing, Photos, Share, and SQLite Memories use the same flattened output.

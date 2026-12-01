@@ -74,6 +74,7 @@ test('both canvases render the same four photos in order with every theme and st
         decorationKey: theme, measurementKey: 'test',
         onDecorationLoad: (id) => loaded.push(id),
         onPhotoLoad: () => {}, onMeasure: () => {},
+        ink: { uri: 'data:image/png;base64,drawing', onLoad: () => {}, onError: () => {} },
         captureTarget, outlinedElementId: text.id, fontsLoaded: true, editingKind: 'text', interaction: { disabled: false },
       });
       const capture = canvas.props.children[0];
@@ -82,6 +83,11 @@ test('both canvases render the same four photos in order with every theme and st
       const nodes = descend(capture);
       assert.ok(outline.props.style[0].borderWidth);
       assert.ok(!nodes.includes(outline));
+      const drawing = nodes.find(({ props }) => props.accessibilityLabel === 'Handwritten drawing');
+      assert.equal(drawing.type, 'Image');
+      assert.equal(drawing.props.source.uri, 'data:image/png;base64,drawing');
+      assert.equal(drawing.props.pointerEvents, 'none');
+      assert.equal(drawing, nodes.at(-1));
       const renderedStickers = nodes.filter(({ type }) => type === 'InteractiveDecoration');
       assert.deepEqual(renderedStickers.map(({ props }) => props.transform), elements);
       assert.deepEqual(nodes.find(({ type }) => type === 'TextArt').props.item, text);

@@ -429,3 +429,18 @@ A clean `npm ci` on Node 24.13.1 installed 804 packages. Lint, TypeScript, all 2
 ### Submission readiness
 
 Run the device checklist on the final commit, then commit and push the polish changes and verify the Actions run for that SHA. Check that the public repository, portfolio entry, and demo are accessible signed out. The student handles the course form and oral exam. The README's personal descriptions and the student reflection remain the student's work.
+
+## Sign Your Strip
+
+- Codex reused the existing SDK 58 Skia, Gesture Handler, Reanimated, slider, and View Shot packages. The drawing tab uses a larger preview with a scroll toggle. Marks sit above all decorations, and Eraser removes touched strokes. Clear requires confirmation and is undoable. The student's `getStripLayout` and validation remain unchanged.
+- The live Skia surface stays outside the capture view. Completed ink is encoded as a transparent PNG in memory and shown as a regular image inside the captured view. No temporary ink files are written. Export waits for bitmap load and blocks on an active gesture or an outdated ink or layout revision.
+- Lint, TypeScript, all 26 tests, and iOS bundling passed. The tests cover normalization, smoothing path generation, layouts, history, erasing, and clearing. A CanvasKit test runs the raster function with a Skia adapter, decodes the PNG, composites it over a base image, re-encodes it, and verifies the resulting colored and unmarked pixels for both canvas shapes. A separate React tree test checks the raster image is inside the capture ref. These checks leave the native iPhone View Shot output and actual touch responsiveness pending. The local Xcode tools did not include an iOS simulator.
+
+### Sign Your Strip on iPhone
+
+1. Run `npx expo start --go --tunnel` and scan the fresh QR code. Capture a session and select **Draw** in the editor.
+2. Draw a signature over the first photo, a line crossing the edge of a photo, and a doodle near the footer. Tap once for a dot. Try narrow and thick strokes, all preset swatches, and a custom hex color. Overlap a pen stroke with a highlighter and check that the photo shows through.
+3. Draw several separate strokes, erase one, and try Undo and Redo. Cancel a Clear all prompt, then confirm it and undo the clear. While drawing, verify the page stays put. Toggle drawing off and swipe the same area to scroll.
+4. Add a filter, theme, sticker, and text label. Switch Classic Strip → 2×2 Collage → Classic Strip. Check that the ink reflows proportionally and returns to its original arrangement. Try Generate while a stroke is active and immediately after a stroke or layout change. Generate after the current preview is ready.
+5. Export each layout with marks on a photo, border, and footer. Save to Photos or Files and open the actual PNG. Compare stroke color, opacity, thickness, placement, and the surrounding artwork against the preview. Verify the controls are absent. Watch or skip printing, use **Keep decorating**, and verify strokes and undo history survive.
+6. Save the signed strip to Memories. Force quit and reopen Expo Go, then reopen the Memory. Change only the drawing in an already saved draft and verify that Back warns about unsaved changes.

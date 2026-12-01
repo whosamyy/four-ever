@@ -29,12 +29,13 @@ type Props = {
   interaction?: DecorationInteractions;
   outlinedElementId?: number;
   fontsLoaded?: boolean;
+  ink?: { uri: string; onLoad: () => void; onError: () => void };
   editingKind?: 'sticker' | 'text';
 };
 
 export default function StripCanvas({
   photos, photoLoadKey, width, height, layoutMode, measurementKey, onMeasure, details, appearance, dateLabel, captureTarget, onPhotoLoad, onPhotoError,
-  decorationKey, onDecorationLoad, onDecorationError, interaction, outlinedElementId, fontsLoaded = false, editingKind,
+  decorationKey, onDecorationLoad, onDecorationError, interaction, outlinedElementId, fontsLoaded = false, editingKind, ink,
 }: Props) {
   const { frameColor, inkColor, decoration } = appearance;
   const {
@@ -182,6 +183,11 @@ export default function StripCanvas({
               );
             })}
           </View>
+        )}
+        {ink && (
+          <Image accessibilityLabel="Handwritten drawing" accessible={false} pointerEvents="none"
+            source={{ uri: ink.uri }} style={StyleSheet.absoluteFill} resizeMode="stretch"
+            onLoad={ink.onLoad} onError={ink.onError} />
         )}
       </View>
       {outlineFrame && (
